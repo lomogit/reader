@@ -1,0 +1,365 @@
+import { useEffect, useRef, useState } from 'react';
+import type { RelocateDetail, TocItem, View } from 'foliate-js/view.js';
+import 'foliate-js/view.js';
+import { deviceId, getBookFile, getPosition, listBooks, savePosition } from '../core/library';
+import { shouldOfferRemote } from '../core/position';
+import { FONT_SIZE_MAX, FONT_SIZE_MIN, FONT_SIZE_STEP, bookCss } from '../core/settings';
+import type { Flow, ReaderSettings, ReadingPosition, Theme } from '../core/types';
+import { fetchRemotePosition, pushRemotePosition } from '../sync/manager';
+import { formatTime } from './SyncDialog';
+
+const SAVE_DELAY = 800;
+/** Sending the position to sync waits for the reader to settle on a page. */
+const PUSH_DELAY = 5000;
+
+const THEMES: { value: Theme; label: string }[] = [
+  { value: 'auto', label: 'Як у системі' },
+  { value: 'light', label: 'Світла' },
+  { value: 'sepia', label: 'Сепія' },
+  { value: 'dark', label: 'Темна' },
+];
+
+const FLOWS: { value: Flow; label: string }[] = [
+  { value: 'paginated', label: 'Сторінки' },
+  { value: 'scrolled', label: 'Прокрутка' },
+];
+
+type Panel = 'toc' | 'settings' | null;
+
+interface Props {
+  bookId: string;
+  settings: ReaderSettings;
+  onSettingsChange: (change: Partial<ReaderSettings>) => void;
+  onClose: () => void;
+}
+
+export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
+  const host = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<View | null>(null);
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+
+  const [title, setTitle] = useState('');
+  const [toc, setToc] = useState<TocItem[]>([]);
+  const [chapter, setChapter] = useState('');
+  const [fraction, setFraction] = useState(0);
+  const [panel, setPanel] = useState<Panel>(null);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  /** A newer place from another device, offered instead of jumped to. */
+  const [offer, setOffer] = useState<ReadingPosition | null>(null);
+
+  // Open the book once per id; everything inside is torn down on close.
+  useEffect(() => {
+    let cancelled = false;
+    /** Relocations while the book opens are foliate putting us back where we were, not reading. */
+    let ready = false;
+    /** Why the renderer last moved; 'anchor' is a re-layout keeping the place (resize, font), not reading. */
+    let reason = '';
+    let latest: ReadingPosition | undefined;
+    let pending: ReadingPosition | null = null;
+    let unpushed: ReadingPosition | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let pushTimer: ReturnType<typeof setTimeout> | undefined;
+    const me = deviceId();
+
+    const flush = () => {
+      clearTimeout(timer);
+      if (pending) void savePosition(bookId, pending);
+      pending = null;
+    };
+    const flushPush = () => {
+      clearTimeout(pushTimer);
+      if (unpushed) void pushRemotePosition(bookId, unpushed);
+      unpushed = null;
+    };
+    const checkRemote = async () => {
+      const remote = await fetchRemotePosition(bookId);
+      if (!cancelled && shouldOfferRemote(latest, remote, me)) setOffer(remote ?? null);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        flush();
+        flushPush();
+      } else if (ready) {
+        void checkRemote();
+      }
+    };
+    const onPageHide = () => {
+      flush();
+      flushPush();
+    };
+
+    const view = document.createElement('foliate-view') as View;
+    view.className = 'reader__view';
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.target instanceof HTMLInputElement) return;
+      if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+        event.preventDefault();
+        void view.goLeft();
+      } else if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ') {
+        event.preventDefault();
+        void view.goRight();
+      } else if (event.key === 'Escape') {
+        setPanel(null);
+      }
+    };
+
+    view.addEventListener('relocate', (event) => {
+      const detail = (event as CustomEvent<RelocateDetail>).detail;
+      const frac = Number.isFinite(detail.fraction) ? (detail.fraction as number) : 0;
+      setFraction(frac);
+      setChapter(detail.tocItem?.label ?? '');
+      if (!ready || reason === 'anchor' || detail.cfi === latest?.cfi) return;
+      latest = { cfi: detail.cfi, fraction: frac, updatedAt: Date.now(), deviceId: me };
+      pending = latest;
+      unpushed = latest;
+      setOffer(null);
+      clearTimeout(timer);
+      timer = setTimeout(flush, SAVE_DELAY);
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(flushPush, PUSH_DELAY);
+    });
+    // Each section of the book is its own document: keys pressed while it has focus land there.
+    view.addEventListener('load', (event) => {
+      const { doc } = (event as CustomEvent<{ doc: Document }>).detail;
+      doc.addEventListener('keydown', onKey);
+    });
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', onPageHide);
+
+    (async () => {
+      try {
+        const [file, position, books] = await Promise.all([getBookFile(bookId), getPosition(bookId), listBooks()]);
+        if (cancelled) return;
+        if (!file) throw new Error('Файлу книги немає в сховищі');
+        latest = position;
+        setTitle(books.find((b) => b.id === bookId)?.title ?? file.name);
+
+        host.current?.append(view);
+        await view.open(file);
+        if (cancelled) return;
+        // The view drops the reason when it re-emits the event; a capturing listener on the
+        // renderer runs before the view's own, so `reason` is current when 'relocate' reaches us.
+        view.renderer.addEventListener(
+          'relocate',
+          (event) => {
+            reason = (event as CustomEvent<{ reason?: string }>).detail.reason ?? '';
+          },
+          { capture: true },
+        );
+        view.renderer.setAttribute('flow', settingsRef.current.flow);
+        view.renderer.setStyles?.(bookCss(settingsRef.current));
+        setToc(view.book.toc ?? []);
+        await view.init({ lastLocation: position?.cfi ?? null, showTextStart: !position });
+        if (cancelled) return;
+        viewRef.current = view;
+        ready = true;
+        setStatus('ready');
+        await checkRemote();
+      } catch (error) {
+        console.error(error);
+        if (!cancelled) setStatus('error');
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      flush();
+      flushPush();
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onPageHide);
+      viewRef.current = null;
+      try {
+        view.close();
+      } catch {
+        // Closing a view that never finished opening has nothing to release.
+      }
+      view.remove();
+    };
+  }, [bookId]);
+
+  // Settings apply to the open book without reopening it.
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    view.renderer.setAttribute('flow', settings.flow);
+    view.renderer.setStyles?.(bookCss(settings));
+  }, [settings, status]);
+
+  const togglePanel = (next: Exclude<Panel, null>) => setPanel((current) => (current === next ? null : next));
+
+  const goTo = (href: string) => {
+    setPanel(null);
+    void viewRef.current?.goTo(href);
+  };
+
+  return (
+    <div className="reader">
+      <header className="reader__bar">
+        <button className="icon-button" onClick={onClose} title="До бібліотеки" aria-label="До бібліотеки">
+          ←
+        </button>
+        <div className="reader__title">
+          <span>{title}</span>
+          {chapter && <span className="muted">{chapter}</span>}
+        </div>
+        <button
+          className={`icon-button${panel === 'toc' ? ' is-active' : ''}`}
+          onClick={() => togglePanel('toc')}
+          disabled={toc.length === 0}
+          title="Зміст"
+          aria-label="Зміст"
+        >
+          ☰
+        </button>
+        <button
+          className={`icon-button${panel === 'settings' ? ' is-active' : ''}`}
+          onClick={() => togglePanel('settings')}
+          title="Налаштування"
+          aria-label="Налаштування"
+        >
+          Aa
+        </button>
+      </header>
+
+      <main className="reader__body">
+        <button className="reader__turn reader__turn--left" onClick={() => void viewRef.current?.goLeft()} aria-label="Попередня сторінка">
+          ‹
+        </button>
+        <div className="reader__host" ref={host} />
+        <button className="reader__turn reader__turn--right" onClick={() => void viewRef.current?.goRight()} aria-label="Наступна сторінка">
+          ›
+        </button>
+
+        {offer && (
+          <div className="offer" role="status">
+            <span>
+              На іншому пристрої ви дочитали до <strong>{Math.round(offer.fraction * 100)}%</strong> ({formatTime(offer.updatedAt)}).
+            </span>
+            <span className="offer__actions">
+              <button
+                className="button button--primary"
+                onClick={() => {
+                  void viewRef.current?.goTo(offer.cfi);
+                  setOffer(null);
+                }}
+              >
+                Перейти туди
+              </button>
+              <button className="button" onClick={() => setOffer(null)}>
+                Залишитися тут
+              </button>
+            </span>
+          </div>
+        )}
+
+        {status === 'loading' && <div className="reader__status">Відкриваю книгу…</div>}
+        {status === 'error' && (
+          <div className="reader__status">
+            <p>Не вдалося відкрити книгу.</p>
+            <button className="button" onClick={onClose}>
+              Повернутися до бібліотеки
+            </button>
+          </div>
+        )}
+
+        {panel && <div className="scrim" onClick={() => setPanel(null)} />}
+        {panel === 'toc' && (
+          <aside className="panel panel--left" aria-label="Зміст">
+            <h2>Зміст</h2>
+            <TocList items={toc} current={chapter} onPick={goTo} />
+          </aside>
+        )}
+        {panel === 'settings' && (
+          <aside className="panel panel--right" aria-label="Налаштування">
+            <h2>Налаштування</h2>
+            <section>
+              <h3>Розмір шрифту</h3>
+              <div className="stepper">
+                <button
+                  className="button"
+                  onClick={() => onSettingsChange({ fontSize: Math.max(FONT_SIZE_MIN, settings.fontSize - FONT_SIZE_STEP) })}
+                  disabled={settings.fontSize <= FONT_SIZE_MIN}
+                  aria-label="Зменшити шрифт"
+                >
+                  A−
+                </button>
+                <span>{settings.fontSize}%</span>
+                <button
+                  className="button"
+                  onClick={() => onSettingsChange({ fontSize: Math.min(FONT_SIZE_MAX, settings.fontSize + FONT_SIZE_STEP) })}
+                  disabled={settings.fontSize >= FONT_SIZE_MAX}
+                  aria-label="Збільшити шрифт"
+                >
+                  A+
+                </button>
+              </div>
+            </section>
+            <section>
+              <h3>Тема</h3>
+              <div className="choices">
+                {THEMES.map((theme) => (
+                  <button
+                    key={theme.value}
+                    className={`choice choice--${theme.value}${settings.theme === theme.value ? ' is-active' : ''}`}
+                    onClick={() => onSettingsChange({ theme: theme.value })}
+                  >
+                    {theme.label}
+                  </button>
+                ))}
+              </div>
+            </section>
+            <section>
+              <h3>Режим читання</h3>
+              <div className="choices">
+                {FLOWS.map((flow) => (
+                  <button
+                    key={flow.value}
+                    className={`choice${settings.flow === flow.value ? ' is-active' : ''}`}
+                    onClick={() => onSettingsChange({ flow: flow.value })}
+                  >
+                    {flow.label}
+                  </button>
+                ))}
+              </div>
+            </section>
+          </aside>
+        )}
+      </main>
+
+      <footer className="reader__footer">
+        <input
+          type="range"
+          min={0}
+          max={1000}
+          value={Math.round(fraction * 1000)}
+          onChange={(e) => setFraction(Number(e.target.value) / 1000)}
+          onPointerUp={(e) => void viewRef.current?.goToFraction(Number(e.currentTarget.value) / 1000)}
+          onKeyUp={(e) => void viewRef.current?.goToFraction(Number(e.currentTarget.value) / 1000)}
+          aria-label="Позиція в книзі"
+          disabled={status !== 'ready'}
+        />
+        <span className="reader__percent">{Math.round(fraction * 100)}%</span>
+      </footer>
+    </div>
+  );
+}
+
+function TocList({ items, current, onPick }: { items: TocItem[]; current: string; onPick: (href: string) => void }) {
+  return (
+    <ul className="toc">
+      {items.map((item, index) => (
+        <li key={`${item.href}-${index}`}>
+          <button className={item.label === current ? 'is-active' : ''} onClick={() => onPick(item.href)}>
+            {item.label.trim() || 'Без назви'}
+          </button>
+          {item.subitems && item.subitems.length > 0 && <TocList items={item.subitems} current={current} onPick={onPick} />}
+        </li>
+      ))}
+    </ul>
+  );
+}

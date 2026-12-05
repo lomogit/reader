@@ -1,0 +1,49 @@
+import { useCallback, useEffect, useState } from 'react';
+import { loadSettings, storeSettings } from '../core/settings';
+import type { ReaderSettings } from '../core/types';
+import { usePwa } from '../pwa';
+import { Library } from './Library';
+import { Reader } from './Reader';
+
+export function App() {
+  const [openBookId, setOpenBookId] = useState<string | null>(null);
+  const [settings, setSettings] = useState<ReaderSettings>(loadSettings);
+
+  const updateSettings = useCallback((change: Partial<ReaderSettings>) => {
+    setSettings((current) => {
+      const next = { ...current, ...change };
+      storeSettings(next);
+      return next;
+    });
+  }, []);
+
+  // The app's own colours follow the reading theme, so the page around the book matches it.
+  useEffect(() => {
+    document.documentElement.dataset.theme = settings.theme;
+  }, [settings.theme]);
+
+  const { applyUpdate } = usePwa();
+
+  return (
+    <>
+      {openBookId ? (
+        <Reader
+          bookId={openBookId}
+          settings={settings}
+          onSettingsChange={updateSettings}
+          onClose={() => setOpenBookId(null)}
+        />
+      ) : (
+        <Library onOpen={setOpenBookId} />
+      )}
+      {applyUpdate && (
+        <div className="update" role="status">
+          <span>Доступна нова версія Читалки.</span>
+          <button className="button button--primary" onClick={applyUpdate}>
+            Оновити
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
