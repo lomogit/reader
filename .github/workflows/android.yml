@@ -68,8 +68,8 @@ jobs:
         id: apk
         run: |
           version=$(node -p "require('./package.json').version")
-          suffix=${{ steps.key.outputs.signed && '' || '-unsigned' }}
-          name="chytalka-$version$suffix.apk"
+          name="chytalka-$version.apk"
+          if [ "${{ steps.key.outputs.signed }}" != "true" ]; then name="chytalka-$version-unsigned.apk"; fi
           src=$(ls android/app/build/outputs/apk/release/*.apk | head -n 1)
           cp "$src" "$name"
           echo "version=$version" >> "$GITHUB_OUTPUT"
