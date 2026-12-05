@@ -44,6 +44,15 @@ export const hu: Messages = {
     offer: 'Egy másik eszközön eddig jutott: {percent} ({when}).',
     goThere: 'Ugrás oda',
     stayHere: 'Itt maradok',
+    pageOf: (current: number, total: string) => `${current}. oldal / ${total}`,
+    pagesEstimated: 'Az összes oldal száma becsült, és a fejezetek megnyitásával pontosodik.',
+    returnBack: 'Vissza',
+    returnHint: 'Vissza az olvasás helyére',
+    dismiss: 'Elrejtés',
+    note: 'Jegyzet',
+    goToNote: 'Ugrás a jegyzethez',
+    close: 'Bezárás',
+    brokenLink: 'Ez a hivatkozás olyan helyre mutat, amely nincs benne a könyvben.',
   },
 
   sync: {

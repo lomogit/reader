@@ -44,6 +44,15 @@ export const et: Messages = {
     offer: 'Teises seadmes oled lugenud {percent} ({when}).',
     goThere: 'Mine sinna',
     stayHere: 'Jää siia',
+    pageOf: (current: number, total: string) => `Lehekülg ${current} / ${total}`,
+    pagesEstimated: 'Koguarv on ligikaudne ja täpsustub peatükkide avamisel.',
+    returnBack: 'Tagasi',
+    returnHint: 'Tagasi kohta, kus lugesid',
+    dismiss: 'Peida',
+    note: 'Märkus',
+    goToNote: 'Mine märkuse juurde',
+    close: 'Sulge',
+    brokenLink: 'See link viib kohta, mida raamatus ei ole.',
   },
 
   sync: {

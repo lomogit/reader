@@ -44,6 +44,15 @@ export const bg: Messages = {
     offer: 'На друго устройство сте стигнали до {percent} ({when}).',
     goThere: 'Отиване там',
     stayHere: 'Оставане тук',
+    pageOf: (current: number, total: string) => `Страница ${current} от ${total}`,
+    pagesEstimated: 'Общият брой страници е приблизителен и се уточнява, докато се отварят главите.',
+    returnBack: 'Назад',
+    returnHint: 'Обратно към мястото, където четете',
+    dismiss: 'Скриване',
+    note: 'Бележка',
+    goToNote: 'Към бележката',
+    close: 'Затваряне',
+    brokenLink: 'Тази връзка води към място, което не съществува в книгата.',
   },
 
   sync: {

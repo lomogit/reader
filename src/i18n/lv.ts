@@ -44,6 +44,15 @@ export const lv: Messages = {
     offer: 'Citā ierīcē izlasīts līdz {percent} ({when}).',
     goThere: 'Pāriet turp',
     stayHere: 'Palikt šeit',
+    pageOf: (current: number, total: string) => `Lappuse ${current} no ${total}`,
+    pagesEstimated: 'Kopskaits ir aptuvens un precizējas, atverot nodaļas.',
+    returnBack: 'Atpakaļ',
+    returnHint: 'Atpakaļ uz lasīšanas vietu',
+    dismiss: 'Paslēpt',
+    note: 'Piezīme',
+    goToNote: 'Pāriet uz piezīmi',
+    close: 'Aizvērt',
+    brokenLink: 'Šī saite ved uz vietu, kuras grāmatā nav.',
   },
 
   sync: {

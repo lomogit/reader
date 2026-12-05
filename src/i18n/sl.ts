@@ -44,6 +44,15 @@ export const sl: Messages = {
     offer: 'Na drugi napravi je prebrano do {percent} ({when}).',
     goThere: 'Pojdi tja',
     stayHere: 'Ostani tukaj',
+    pageOf: (current: number, total: string) => `Stran ${current} od ${total}`,
+    pagesEstimated: 'Skupno število strani je približno in postaja natančnejše, ko se odpirajo poglavja.',
+    returnBack: 'Nazaj',
+    returnHint: 'Nazaj na mesto branja',
+    dismiss: 'Skrij',
+    note: 'Opomba',
+    goToNote: 'Pojdi na opombo',
+    close: 'Zapri',
+    brokenLink: 'Ta povezava vodi na mesto, ki ga v knjigi ni.',
   },
 
   sync: {

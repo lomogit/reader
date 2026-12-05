@@ -45,6 +45,16 @@ export const uk = {
     offer: 'На іншому пристрої ви дочитали до {percent} ({when}).',
     goThere: 'Перейти туди',
     stayHere: 'Залишитися тут',
+    /** Read out for the page counter; {total} starts with "~" while it is an estimate. */
+    pageOf: (current: number, total: string) => `Сторінка ${current} з ${total}`,
+    pagesEstimated: 'Загальна кількість сторінок приблизна й уточнюється, коли розділи відкриваються.',
+    returnBack: 'Повернутися',
+    returnHint: 'Повернутися туди, де ви читали',
+    dismiss: 'Сховати',
+    note: 'Примітка',
+    goToNote: 'Перейти до примітки',
+    close: 'Закрити',
+    brokenLink: 'Це посилання веде в місце, якого в книжці немає.',
   },
 
   sync: {

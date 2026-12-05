@@ -44,6 +44,15 @@ export const fi: Messages = {
     offer: 'Toisella laitteella olet lukenut {percent} ({when}).',
     goThere: 'Siirry sinne',
     stayHere: 'Pysy tässä',
+    pageOf: (current: number, total: string) => `Sivu ${current} / ${total}`,
+    pagesEstimated: 'Kokonaismäärä on arvio, ja se tarkentuu, kun lukuja avataan.',
+    returnBack: 'Palaa',
+    returnHint: 'Palaa kohtaan, jossa luit',
+    dismiss: 'Piilota',
+    note: 'Huomautus',
+    goToNote: 'Siirry huomautukseen',
+    close: 'Sulje',
+    brokenLink: 'Tämä linkki vie kohtaan, jota kirjassa ei ole.',
   },
 
   sync: {

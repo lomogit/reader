@@ -3,6 +3,7 @@ import { makeBook } from 'foliate-js/view.js';
 import { bookIdOf } from './bookId';
 import { coverOf, isImage } from './cover';
 import { authorOf, titleOf } from './metadata';
+import { forgetPageCounts } from './pages';
 import type { BookRecord, ReadingPosition } from './types';
 
 // One IndexedDB database per kind of record: the files are large and read one
@@ -72,6 +73,7 @@ export async function addBook(file: File): Promise<BookRecord> {
  * other devices too; sync itself passes false when the deletion came from elsewhere.
  */
 export async function removeBook(id: string, { remember = true } = {}): Promise<void> {
+  forgetPageCounts(id);
   await Promise.all([
     del(id, records),
     del(id, files),

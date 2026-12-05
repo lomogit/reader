@@ -44,6 +44,15 @@ export const el: Messages = {
     offer: 'Σε άλλη συσκευή η ανάγνωση έφτασε έως το {percent} ({when}).',
     goThere: 'Μετάβαση εκεί',
     stayHere: 'Παραμονή εδώ',
+    pageOf: (current: number, total: string) => `Σελίδα ${current} από ${total}`,
+    pagesEstimated: 'Το σύνολο είναι κατά προσέγγιση και γίνεται ακριβέστερο καθώς ανοίγουν τα κεφάλαια.',
+    returnBack: 'Επιστροφή',
+    returnHint: 'Επιστροφή στο σημείο ανάγνωσης',
+    dismiss: 'Απόκρυψη',
+    note: 'Σημείωση',
+    goToNote: 'Μετάβαση στη σημείωση',
+    close: 'Κλείσιμο',
+    brokenLink: 'Αυτός ο σύνδεσμος οδηγεί σε σημείο που δεν υπάρχει στο βιβλίο.',
   },
 
   sync: {

@@ -44,6 +44,15 @@ export const lt: Messages = {
     offer: 'Kitame įrenginyje perskaityta iki {percent} ({when}).',
     goThere: 'Pereiti ten',
     stayHere: 'Likti čia',
+    pageOf: (current: number, total: string) => `Puslapis ${current} iš ${total}`,
+    pagesEstimated: 'Bendras skaičius apytikslis ir tikslinamas atidarant skyrius.',
+    returnBack: 'Grįžti',
+    returnHint: 'Grįžti į skaitymo vietą',
+    dismiss: 'Slėpti',
+    note: 'Pastaba',
+    goToNote: 'Eiti į pastabą',
+    close: 'Uždaryti',
+    brokenLink: 'Ši nuoroda veda į vietą, kurios knygoje nėra.',
   },
 
   sync: {
