@@ -9,6 +9,18 @@ declare module 'foliate-js/view.js' {
     subitems?: TocItem[] | null;
   }
 
+  export interface Section {
+    /** The section as a document of its own; EPUB, FB2 and MOBI have it, comics do not. */
+    createDocument?: () => Promise<Document> | Document;
+    /** EPUB: a link inside the section as a path inside the book. */
+    resolveHref?: (href: string) => string;
+  }
+
+  export interface Landmark {
+    href?: string | null;
+    type?: string[] | null;
+  }
+
   export interface FoliateBook {
     metadata?: {
       title?: LanguageMap;
@@ -16,9 +28,16 @@ declare module 'foliate-js/view.js' {
       language?: string | string[];
     };
     toc?: TocItem[] | null;
+    /** EPUB: the book's own signposts, such as where its cover page is. */
+    landmarks?: Landmark[] | null;
     dir?: string;
-    sections: unknown[];
+    sections: Section[];
     getCover?: () => Promise<Blob | null> | Blob | null;
+    /** The section a link points to. */
+    resolveHref?: (href: string) => { index: number } | null;
+    /** EPUB: a file inside the book, by its path. */
+    loadBlob?: (path: string) => Promise<Blob | null | undefined>;
+    resources?: { getItemByHref?: (href: string) => { mediaType?: string } | undefined };
   }
 
   export interface RelocateDetail {

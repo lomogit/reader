@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { addBook, listBooks, listPositions, removeBook } from '../core/library';
+import { addBook, listBooks, listPositions, refreshCovers, removeBook } from '../core/library';
 import type { BookRecord, ReadingPosition } from '../core/types';
 import { LANGUAGES, setLanguage, t as messages, useI18n, useLanguage, type Language } from '../i18n';
 import { takeSharedFiles, usePwa } from '../pwa';
@@ -34,6 +34,10 @@ export function Library({ onOpen }: Props) {
 
   useEffect(() => {
     void refresh();
+    // Books added before covers were also taken from the cover page get theirs now.
+    void refreshCovers().then((changed) => {
+      if (changed) void refresh();
+    });
     return onLibraryChanged(() => void refresh());
   }, [refresh]);
 
