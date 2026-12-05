@@ -3,14 +3,17 @@ import type { LinkDetail, RelocateDetail, TocItem, View } from 'foliate-js/view.
 import { makeBook } from 'foliate-js/view.js';
 import { useBackButton } from '../backButton';
 import { deviceId, getBookFile, getPosition, listBooks, savePosition } from '../core/library';
-import { findLinkTarget, looksLikeNoteReference, noteText } from '../core/links';
+import { findLinkTarget, findNoteByNumber, looksLikeNoteReference, markerOfLink, noteText } from '../core/links';
+import { markBrokenParagraphs } from '../core/brokenParagraphs';
 import { bookPage, loadPageCounts, savePageCounts, type BookPage, type PageCounts } from '../core/pages';
 import { shouldOfferRemote } from '../core/position';
 import { repairToc } from '../core/toc';
-import { FONT_SIZE_MAX, FONT_SIZE_MIN, FONT_SIZE_STEP, bookCss } from '../core/settings';
-import type { Flow, ReaderSettings, ReadingPosition, Theme } from '../core/types';
+import { getFont } from '../core/fonts';
+import { bookCss, layoutKey, rendererAttributes } from '../core/settings';
+import type { ReaderSettings, ReadingPosition } from '../core/types';
 import { formatTime, t as messages, splitAt, useI18n } from '../i18n';
 import { fetchRemotePosition, pushRemotePosition } from '../sync/manager';
+import { SettingsPanel } from './SettingsPanel';
 
 const SAVE_DELAY = 800;
 /** Sending the position to sync waits for the reader to settle on a page. */
@@ -18,10 +21,15 @@ const PUSH_DELAY = 5000;
 /** How long a short message (such as "this link leads nowhere") stays. */
 const NOTICE_TIME = 4000;
 
-const THEMES: Theme[] = ['auto', 'light', 'sepia', 'dark'];
-const FLOWS: Flow[] = ['paginated', 'scrolled'];
-
 type Panel = 'toc' | 'settings' | null;
+
+/** Lays the book out by the settings; an attribute set even to its old value lays it out again. */
+function applySettings(view: View, settings: ReaderSettings, userFontUrl: string | undefined): void {
+  for (const [name, value] of Object.entries(rendererAttributes(settings))) {
+    if (view.renderer.getAttribute(name) !== value) view.renderer.setAttribute(name, value);
+  }
+  view.renderer.setStyles?.(bookCss(settings, userFontUrl));
+}
 
 interface Props {
   bookId: string;
@@ -36,6 +44,10 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
   const viewRef = useRef<View | null>(null);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
+  /** The chosen user font's file, while the book is open. */
+  const [fontUrl, setFontUrl] = useState<string>();
+  const fontUrlRef = useRef(fontUrl);
+  fontUrlRef.current = fontUrl;
 
   const [title, setTitle] = useState('');
   const [toc, setToc] = useState<TocItem[]>([]);
@@ -87,12 +99,23 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
     const view = viewRef.current;
     if (!view) return;
     const target = await findLinkTarget(view.book, href);
+    const isNote = looksLikeNoteReference(a);
+    const marker = isNote ? markerOfLink(a.textContent ?? '') : null;
     if (target.kind === 'broken') {
-      setNotice(messages().reader.brokenLink);
+      // Books made from PDF: the note may still be in the list of notes, under its number.
+      const found = marker ? await findNoteByNumber(view.book, marker) : null;
+      const paragraphs = found ? noteText(found.element, marker) : null;
+      if (found && paragraphs) {
+        const range = found.element.ownerDocument.createRange();
+        range.selectNodeContents(found.element);
+        setNote({ paragraphs, href: view.getCFI(found.index, range) });
+      } else {
+        setNotice(messages().reader.brokenLink);
+      }
       return;
     }
-    if (target.element && looksLikeNoteReference(a)) {
-      const paragraphs = noteText(target.element);
+    if (target.element && isNote) {
+      const paragraphs = noteText(target.element, marker);
       if (paragraphs) {
         setNote({ paragraphs, href });
         return;
@@ -161,7 +184,7 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
      * Paginated, foliate counts a blank screen on either side; scrolled, a page is a screen's height.
      */
     const updatePage = (detail: RelocateDetail) => {
-      const { flow, fontSize } = settingsRef.current;
+      const { flow } = settingsRef.current;
       const index = detail.section?.current;
       const { page: rawPage = 0, pages: rawPages = 0 } = view.renderer;
       const paginated = flow === 'paginated';
@@ -171,7 +194,7 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
         setPage(null);
         return;
       }
-      const layout = `${flow}|${fontSize}|${box.clientWidth}x${box.clientHeight}`;
+      const layout = `${layoutKey(settingsRef.current)}|${box.clientWidth}x${box.clientHeight}`;
       if (counts?.layout !== layout) counts = loadPageCounts(bookId, layout);
       if (counts.screens[index] !== screens) {
         counts.screens[index] = screens;
@@ -228,6 +251,7 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
     view.addEventListener('load', (event) => {
       const { doc } = (event as CustomEvent<{ doc: Document }>).detail;
       doc.addEventListener('keydown', onKey);
+      markBrokenParagraphs(doc);
     });
     document.addEventListener('keydown', onKey);
     document.addEventListener('visibilitychange', onVisibility);
@@ -260,8 +284,7 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
           },
           { capture: true },
         );
-        view.renderer.setAttribute('flow', settingsRef.current.flow);
-        view.renderer.setStyles?.(bookCss(settingsRef.current));
+        applySettings(view, settingsRef.current, fontUrlRef.current);
         setToc(view.book.toc ?? []);
         await view.init({ lastLocation: position?.cfi ?? null, showTextStart: !position });
         if (cancelled) return;
@@ -295,10 +318,26 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
   // Settings apply to the open book without reopening it.
   useEffect(() => {
     const view = viewRef.current;
-    if (!view) return;
-    view.renderer.setAttribute('flow', settings.flow);
-    view.renderer.setStyles?.(bookCss(settings));
-  }, [settings, status]);
+    if (view) applySettings(view, settings, fontUrl);
+  }, [settings, fontUrl, status]);
+
+  // A user font is kept as a file; the book's pages load it from a URL of its own.
+  const userFontId = settings.fontFamily.startsWith('user:') ? settings.fontFamily.slice(5) : null;
+  useEffect(() => {
+    if (!userFontId) return;
+    let cancelled = false;
+    let url: string | undefined;
+    void getFont(userFontId).then((font) => {
+      if (cancelled || !font) return;
+      url = URL.createObjectURL(font.file);
+      setFontUrl(url);
+    });
+    return () => {
+      cancelled = true;
+      setFontUrl(undefined);
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [userFontId]);
 
   const togglePanel = (next: Exclude<Panel, null>) => setPanel((current) => (current === next ? null : next));
 
@@ -425,56 +464,7 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
         {panel === 'settings' && (
           <aside className="panel panel--right" aria-label={t.reader.settings}>
             <h2>{t.reader.settings}</h2>
-            <section>
-              <h3>{t.reader.fontSize}</h3>
-              <div className="stepper">
-                <button
-                  className="button"
-                  onClick={() => onSettingsChange({ fontSize: Math.max(FONT_SIZE_MIN, settings.fontSize - FONT_SIZE_STEP) })}
-                  disabled={settings.fontSize <= FONT_SIZE_MIN}
-                  aria-label={t.reader.smaller}
-                >
-                  A−
-                </button>
-                <span>{settings.fontSize}%</span>
-                <button
-                  className="button"
-                  onClick={() => onSettingsChange({ fontSize: Math.min(FONT_SIZE_MAX, settings.fontSize + FONT_SIZE_STEP) })}
-                  disabled={settings.fontSize >= FONT_SIZE_MAX}
-                  aria-label={t.reader.larger}
-                >
-                  A+
-                </button>
-              </div>
-            </section>
-            <section>
-              <h3>{t.reader.theme}</h3>
-              <div className="choices">
-                {THEMES.map((theme) => (
-                  <button
-                    key={theme}
-                    className={`choice choice--${theme}${settings.theme === theme ? ' is-active' : ''}`}
-                    onClick={() => onSettingsChange({ theme })}
-                  >
-                    {t.reader.themes[theme]}
-                  </button>
-                ))}
-              </div>
-            </section>
-            <section>
-              <h3>{t.reader.flow}</h3>
-              <div className="choices">
-                {FLOWS.map((flow) => (
-                  <button
-                    key={flow}
-                    className={`choice${settings.flow === flow ? ' is-active' : ''}`}
-                    onClick={() => onSettingsChange({ flow })}
-                  >
-                    {t.reader.flows[flow]}
-                  </button>
-                ))}
-              </div>
-            </section>
+            <SettingsPanel settings={settings} onChange={onSettingsChange} />
           </aside>
         )}
       </main>

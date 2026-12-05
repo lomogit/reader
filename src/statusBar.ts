@@ -1,5 +1,4 @@
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
-import type { Theme } from './core/types';
 
 /**
  * The colour of the Android status bar's icons. Newer Android WebViews draw the page under
@@ -8,15 +7,16 @@ import type { Theme } from './core/types';
  * above the page instead, and the icons follow the system theme like that strip does.
  */
 
-/** Dark means a dark page, so light icons; "auto" follows the phone's theme like the page does. */
-const STYLE: Record<Theme, SystemBarsStyle> = {
+type Scheme = 'auto' | 'light' | 'dark';
+
+/** A dark page needs light icons; "auto" follows the phone's theme like the page does. */
+const STYLE: Record<Scheme, SystemBarsStyle> = {
   auto: SystemBarsStyle.Default,
   light: SystemBarsStyle.Light,
-  sepia: SystemBarsStyle.Light,
   dark: SystemBarsStyle.Dark,
 };
 
-let theme: Theme = 'auto';
+let scheme: Scheme = 'auto';
 let applied: SystemBarsStyle | null = null;
 
 function pageIsUnderStatusBar(): boolean {
@@ -25,15 +25,15 @@ function pageIsUnderStatusBar(): boolean {
 }
 
 function apply(): void {
-  const style = pageIsUnderStatusBar() ? STYLE[theme] : SystemBarsStyle.Default;
+  const style = pageIsUnderStatusBar() ? STYLE[scheme] : SystemBarsStyle.Default;
   if (style === applied) return;
   applied = style;
   void SystemBars.setStyle({ style }).catch(() => {});
 }
 
-export function setStatusBarTheme(next: Theme): void {
+export function setStatusBarScheme(next: Scheme): void {
   if (!Capacitor.isNativePlatform()) return;
-  theme = next;
+  scheme = next;
   apply();
 }
 

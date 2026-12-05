@@ -4,7 +4,8 @@ import type { CapacitorConfig } from '@capacitor/cli';
 // works with no network and no site. `pnpm android` builds and copies it in.
 const config: CapacitorConfig = {
   appId: 'io.github.lomogit.reader',
-  appName: 'Читалка',
+  // The name under the icon on the phone: Latin letters, so anyone can read it.
+  appName: 'Reader',
   webDir: 'dist',
   android: {
     // Books are opened from local files and synced over HTTPS only.

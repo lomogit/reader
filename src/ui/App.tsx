@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { loadSettings, storeSettings } from '../core/settings';
+import { loadSettings, storeSettings, themeScheme } from '../core/settings';
 import type { ReaderSettings } from '../core/types';
 import { useI18n } from '../i18n';
 import { usePwa } from '../pwa';
-import { setStatusBarTheme } from '../statusBar';
+import { setStatusBarScheme } from '../statusBar';
 import { Library } from './Library';
 import { Reader } from './Reader';
 
@@ -20,10 +20,22 @@ export function App() {
   }, []);
 
   // The app's own colours follow the reading theme, so the page around the book matches it.
+  const { theme, background, color } = settings;
   useEffect(() => {
-    document.documentElement.dataset.theme = settings.theme;
-    setStatusBarTheme(settings.theme);
-  }, [settings.theme]);
+    const root = document.documentElement;
+    const scheme = themeScheme({ theme, background });
+    root.dataset.theme = theme;
+    root.dataset.scheme = scheme;
+    // A style element of its own: Capacitor rewrites the style attribute of <html>.
+    let custom = document.getElementById('custom-theme');
+    if (!custom) {
+      custom = document.createElement('style');
+      custom.id = 'custom-theme';
+      document.head.append(custom);
+    }
+    custom.textContent = `:root { --custom-bg: ${background}; --custom-text: ${color}; }`;
+    setStatusBarScheme(scheme);
+  }, [theme, background, color]);
 
   const { applyUpdate } = usePwa();
   const t = useI18n();
