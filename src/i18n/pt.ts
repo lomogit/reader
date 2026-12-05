@@ -67,12 +67,13 @@ export const pt: Messages = {
     google: {
       title: 'Google Drive',
       text: 'Os livros e as posições de leitura são guardados na pasta oculta da aplicação no seu Google Drive. Funciona no computador e no Android: inicie sessão com a mesma conta Google.',
-      unavailable: 'Ainda não configurado: é necessário um Client ID da Google. O ficheiro .env.example explica como obtê-lo.',
+      unavailable: 'O início de sessão com o Google ainda não está disponível aqui.',
     },
     folder: {
       title: 'Pasta no computador',
       text: 'A aplicação escreve numa pasta que outro programa (Dropbox, OneDrive, Google Drive para computador, Syncthing) sincroniza com o telemóvel. No telemóvel, escolha então o mesmo serviço, se estiver disponível aqui.',
       unavailable: 'Este navegador não dá acesso a pastas. O Chrome e o Edge no computador dão.',
+      unavailableApp: 'Este método ainda não está disponível na aplicação para Android.',
     },
     googleShort: 'Google Drive',
     folderShort: 'Pasta',
@@ -94,7 +95,9 @@ export const pt: Messages = {
     },
     today: (time) => `hoje às ${time}`,
     errors: {
-      'google-not-configured': 'O Google Drive não está configurado: falta VITE_GOOGLE_CLIENT_ID',
+      'google-not-configured': 'O início de sessão com o Google ainda não está disponível aqui',
+      'google-not-registered': 'O Google não reconheceu esta aplicação: a sua chave de assinatura não está registada no Google Cloud',
+      'google-network': 'Não foi possível contactar o Google. Verifique a ligação à Internet.',
       'google-script': 'Não foi possível carregar o início de sessão Google. Verifique a ligação à Internet.',
       'google-popup-closed': 'A janela de início de sessão Google foi fechada',
       'google-popup-blocked': 'O navegador bloqueou a janela de início de sessão Google. Permita janelas pop-up para este site.',

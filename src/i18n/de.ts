@@ -67,12 +67,13 @@ export const de: Messages = {
     google: {
       title: 'Google Drive',
       text: 'Bücher und Lesepositionen werden in einem versteckten App-Ordner in deinem Google Drive gespeichert. Funktioniert auf dem Computer und auf Android: Melde dich mit demselben Google-Konto an.',
-      unavailable: 'Noch nicht eingerichtet: Es wird eine Client-ID von Google benötigt. Wie du sie bekommst, steht in der Datei .env.example.',
+      unavailable: 'Die Anmeldung mit Google ist hier noch nicht verfügbar.',
     },
     folder: {
       title: 'Ordner auf dem Computer',
       text: 'Die App schreibt in einen Ordner, den ein anderes Programm (Dropbox, OneDrive, Google Drive für Desktop, Syncthing) mit dem Smartphone synchronisiert. Wähle auf dem Smartphone dann denselben Dienst, falls er hier angeboten wird.',
       unavailable: 'Dieser Browser erlaubt keinen Zugriff auf Ordner. Chrome und Edge auf dem Computer können das.',
+      unavailableApp: 'In der Android-App ist diese Methode noch nicht verfügbar.',
     },
     googleShort: 'Google Drive',
     folderShort: 'Ordner',
@@ -94,7 +95,9 @@ export const de: Messages = {
     },
     today: (time) => `heute um ${time}`,
     errors: {
-      'google-not-configured': 'Google Drive ist nicht eingerichtet: VITE_GOOGLE_CLIENT_ID fehlt',
+      'google-not-configured': 'Die Anmeldung mit Google ist hier noch nicht verfügbar',
+      'google-not-registered': 'Google hat diese App nicht erkannt: Ihr Signaturschlüssel ist nicht in Google Cloud registriert',
+      'google-network': 'Keine Verbindung zu Google. Prüfe deine Internetverbindung.',
       'google-script': 'Die Google-Anmeldung konnte nicht geladen werden. Prüfe die Internetverbindung.',
       'google-popup-closed': 'Das Google-Anmeldefenster wurde geschlossen',
       'google-popup-blocked': 'Der Browser hat das Google-Anmeldefenster blockiert. Erlaube Pop-ups für diese Seite.',

@@ -67,12 +67,13 @@ export const bg: Messages = {
     google: {
       title: 'Google Диск',
       text: 'Книгите и мястото на четене се пазят в скрита папка на приложението във вашия Google Диск. Работи на компютър и на Android: влезте в един и същ профил в Google.',
-      unavailable: 'Още не е настроено: нужен е Client ID от Google. Как да го получите, е описано във файла .env.example.',
+      unavailable: 'Влизането с Google тук все още не е достъпно.',
     },
     folder: {
       title: 'Папка на компютъра',
       text: 'Приложението записва в папка, която друга програма (Dropbox, OneDrive, Google Диск за компютър, Syncthing) синхронизира с телефона. На телефона изберете същата услуга, ако я има тук.',
       unavailable: 'Този браузър не дава достъп до папки. Подходящи са Chrome и Edge на компютър.',
+      unavailableApp: 'В приложението за Android този начин все още не е достъпен.',
     },
     googleShort: 'Google Диск',
     folderShort: 'Папка',
@@ -94,7 +95,9 @@ export const bg: Messages = {
     },
     today: (time) => `днес в ${time}`,
     errors: {
-      'google-not-configured': 'Google Диск не е настроен: липсва VITE_GOOGLE_CLIENT_ID',
+      'google-not-configured': 'Влизането с Google тук все още не е достъпно',
+      'google-not-registered': 'Google не разпозна това приложение: ключът му за подписване не е регистриран в Google Cloud',
+      'google-network': 'Няма връзка с Google. Проверете интернета.',
       'google-script': 'Входът с Google не може да се зареди. Проверете връзката с интернет.',
       'google-popup-closed': 'Прозорецът за вход в Google беше затворен',
       'google-popup-blocked': 'Браузърът блокира прозореца за вход в Google. Разрешете изскачащите прозорци за този сайт.',

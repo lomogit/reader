@@ -67,12 +67,13 @@ export const fi: Messages = {
     google: {
       title: 'Google Drive',
       text: 'Kirjat ja lukukohdat tallennetaan sovelluksen piilotettuun kansioon Google Drivessasi. Toimii tietokoneella ja Androidilla: kirjaudu samalle Google-tilille.',
-      unavailable: 'Ei vielä määritetty: tarvitaan Googlen Client ID. Sen hankkiminen on kuvattu tiedostossa .env.example.',
+      unavailable: 'Kirjautuminen Googlella ei ole vielä käytettävissä täällä.',
     },
     folder: {
       title: 'Kansio tietokoneella',
       text: 'Sovellus kirjoittaa kansioon, jonka jokin toinen ohjelma (Dropbox, OneDrive, Google Drive for desktop, Syncthing) synkronoi puhelimen kanssa. Valitse puhelimessa sitten sama palvelu, jos se on tarjolla täällä.',
       unavailable: 'Tämä selain ei anna pääsyä kansioihin. Tietokoneella Chrome ja Edge antavat.',
+      unavailableApp: 'Tämä tapa ei ole vielä käytettävissä Android-sovelluksessa.',
     },
     googleShort: 'Google Drive',
     folderShort: 'Kansio',
@@ -94,7 +95,9 @@ export const fi: Messages = {
     },
     today: (time) => `tänään klo ${time}`,
     errors: {
-      'google-not-configured': 'Google Drivea ei ole määritetty: VITE_GOOGLE_CLIENT_ID puuttuu',
+      'google-not-configured': 'Kirjautuminen Googlella ei ole vielä käytettävissä täällä',
+      'google-not-registered': 'Google ei tunnistanut sovellusta: sen allekirjoitusavainta ei ole rekisteröity Google Cloudiin',
+      'google-network': 'Googleen ei saada yhteyttä. Tarkista internetyhteys.',
       'google-script': 'Google-kirjautumista ei voitu ladata. Tarkista internetyhteys.',
       'google-popup-closed': 'Google-kirjautumisikkuna suljettiin',
       'google-popup-blocked': 'Selain esti Google-kirjautumisikkunan. Salli ponnahdusikkunat tälle sivustolle.',

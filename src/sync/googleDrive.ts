@@ -1,45 +1,15 @@
+import { defaultTokenSource, type AccessToken, type TokenSource } from './googleAuth';
 import { AuthRequiredError, NotFoundError, SyncError, type RemoteFile, type SyncProvider } from './SyncProvider';
 
-// Minimal types for Google Identity Services, loaded from Google at run time.
-interface TokenResponse {
-  access_token: string;
-  expires_in: number | string;
-  error?: string;
-  error_description?: string;
-}
-interface TokenClient {
-  requestAccessToken(options?: { prompt?: '' | 'none' | 'consent' | 'select_account' }): void;
-}
-interface GoogleOAuth2 {
-  initTokenClient(config: {
-    client_id: string;
-    scope: string;
-    callback: (response: TokenResponse) => void;
-    error_callback?: (error: { type: string; message?: string }) => void;
-  }): TokenClient;
-  hasGrantedAllScopes(response: TokenResponse, scope: string): boolean;
-  revoke(token: string, done?: () => void): void;
-}
-declare global {
-  interface Window {
-    google?: { accounts?: { oauth2?: GoogleOAuth2 } };
-  }
-}
-
-/** A hidden folder in the user's Drive that only this app sees. */
-const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const API = 'https://www.googleapis.com/drive/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
-const GIS_SRC = 'https://accounts.google.com/gsi/client';
 const TOKEN_KEY = 'reader.sync.gdrive.token';
-const CONNECTED_KEY = 'reader.sync.gdrive.connected';
+/** Set while the user has Drive chosen and connected, across visits. */
+const CONNECTED_KEY = 'reader.sync.gdrive.on';
+/** Earlier versions kept the same flag under this name. */
+const OLD_CONNECTED_KEY = 'reader.sync.gdrive.connected';
 /** Above this a file goes up in a resumable upload instead of a single request. */
 const SIMPLE_UPLOAD_LIMIT = 5 * 1024 * 1024;
-
-interface StoredToken {
-  value: string;
-  expiresAt: number;
-}
 
 interface DriveFile {
   id: string;
@@ -49,94 +19,60 @@ interface DriveFile {
   modifiedTime?: string;
 }
 
-let gisLoading: Promise<GoogleOAuth2> | null = null;
-
-function loadGis(): Promise<GoogleOAuth2> {
-  const ready = window.google?.accounts?.oauth2;
-  if (ready) return Promise.resolve(ready);
-  gisLoading ??= new Promise<GoogleOAuth2>((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = GIS_SRC;
-    script.async = true;
-    script.onload = () => {
-      const oauth2 = window.google?.accounts?.oauth2;
-      if (oauth2) resolve(oauth2);
-      else reject(new SyncError('google-script'));
-    };
-    script.onerror = () => {
-      gisLoading = null;
-      reject(new SyncError('google-script'));
-    };
-    document.head.append(script);
-  });
-  return gisLoading;
-}
-
 /**
- * Syncs through the app's own hidden folder on Google Drive (appDataFolder).
- * Every file is stored flat under its full path as the name, e.g. "positions/<id>.json".
+ * Syncs through the app's own hidden folder on Google Drive (appDataFolder),
+ * scope drive.appdata. Every file is stored flat under its full path as the
+ * name, e.g. "positions/<id>.json".
  *
- * Sign-in is the browser-only token flow: an access token lasts about an hour and
- * a new one needs a click (the popup is blocked otherwise), so after that the
- * status becomes "needs-auth" until the user confirms.
+ * Tokens come from a TokenSource: in the Android app a new one is fetched
+ * silently whenever the old one runs out; on the website that needs a click,
+ * so the status becomes "needs-auth" until the user confirms.
  */
 export class GoogleDriveProvider implements SyncProvider {
   readonly id = 'google-drive';
-  #token: StoredToken | null = null;
+  #token: AccessToken | null = null;
   /** path → Drive file id, filled by list(). */
   #ids = new Map<string, string>();
   #listed = false;
 
-  constructor(private readonly clientId: string | undefined) {
+  constructor(private readonly auth: TokenSource = defaultTokenSource()) {
     try {
-      const stored = JSON.parse(localStorage.getItem(TOKEN_KEY) ?? 'null') as StoredToken | null;
+      const stored = JSON.parse(localStorage.getItem(TOKEN_KEY) ?? 'null') as AccessToken | null;
       if (stored && stored.expiresAt > Date.now()) this.#token = stored;
+      if (localStorage.getItem(OLD_CONNECTED_KEY) === '1') localStorage.setItem(CONNECTED_KEY, '1');
     } catch {
       // A damaged stored token is the same as none.
     }
   }
 
   isAvailable(): boolean {
-    return !!this.clientId;
+    return this.auth.isAvailable();
   }
 
-  /** Loads Google's sign-in script ahead of time, so the click that connects can open the popup at once. */
+  /** Loads what sign-in needs ahead of time, so the click that connects can open it at once. */
   prepare(): void {
-    if (this.clientId) loadGis().catch(() => {});
+    this.auth.prepare();
+  }
+
+  #keep(token: AccessToken): void {
+    this.#token = token;
+    localStorage.setItem(TOKEN_KEY, JSON.stringify(token));
   }
 
   async connect(): Promise<void> {
-    if (!this.clientId) throw new SyncError('google-not-configured');
-    const oauth2 = await loadGis();
-    const known = localStorage.getItem(CONNECTED_KEY) === '1';
-    const response = await new Promise<TokenResponse>((resolve, reject) => {
-      const client = oauth2.initTokenClient({
-        client_id: this.clientId!,
-        scope: SCOPE,
-        callback: (result) =>
-          result.error ? reject(new SyncError('google-signin', result.error_description ?? result.error)) : resolve(result),
-        error_callback: (error) =>
-          reject(
-            error.type === 'popup_closed'
-              ? new SyncError('google-popup-closed')
-              : error.type === 'popup_failed_to_open'
-                ? new SyncError('google-popup-blocked')
-                : new SyncError('google-signin', error.message),
-          ),
-      });
-      client.requestAccessToken({ prompt: known ? '' : 'consent' });
-    });
-    if (!oauth2.hasGrantedAllScopes(response, SCOPE)) {
-      throw new SyncError('google-scope');
-    }
-    this.#token = { value: response.access_token, expiresAt: Date.now() + (Number(response.expires_in) - 60) * 1000 };
-    localStorage.setItem(TOKEN_KEY, JSON.stringify(this.#token));
+    this.#keep(await this.auth.token(true));
     localStorage.setItem(CONNECTED_KEY, '1');
   }
 
   async restore(): Promise<'connected' | 'needs-auth' | 'disconnected'> {
     if (localStorage.getItem(CONNECTED_KEY) !== '1') return 'disconnected';
-    return this.isConnected() ? 'connected' : 'needs-auth';
+    if (this.isConnected()) return 'connected';
+    try {
+      this.#keep(await this.auth.token(false));
+      return 'connected';
+    } catch {
+      return 'needs-auth';
+    }
   }
 
   async disconnect(): Promise<void> {
@@ -146,21 +82,34 @@ export class GoogleDriveProvider implements SyncProvider {
     this.#listed = false;
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(CONNECTED_KEY);
-    if (token) window.google?.accounts?.oauth2?.revoke(token);
+    localStorage.removeItem(OLD_CONNECTED_KEY);
+    await this.auth.revoke(token);
   }
 
   isConnected(): boolean {
     return !!this.#token && this.#token.expiresAt > Date.now();
   }
 
-  async #fetch(url: string, init: RequestInit = {}): Promise<Response> {
-    if (!this.isConnected()) throw new AuthRequiredError('google-session');
+  /** A usable token: the one kept, else a new one fetched without asking the user. */
+  async #currentToken(): Promise<string> {
+    if (!this.isConnected()) {
+      if (localStorage.getItem(CONNECTED_KEY) !== '1') throw new AuthRequiredError('google-session');
+      this.#keep(await this.auth.token(false));
+    }
+    return this.#token!.value;
+  }
+
+  async #fetch(url: string, init: RequestInit = {}, retried = false): Promise<Response> {
+    const token = await this.#currentToken();
     const headers = new Headers(init.headers);
-    headers.set('Authorization', `Bearer ${this.#token!.value}`);
+    headers.set('Authorization', `Bearer ${token}`);
     const response = await fetch(url, { ...init, headers });
     if (response.status === 401) {
       this.#token = null;
       localStorage.removeItem(TOKEN_KEY);
+      await this.auth.forget(token);
+      // Google dropped the token early (revoked, password changed): one quiet try for a new one.
+      if (!retried && !(init.body instanceof ReadableStream)) return this.#fetch(url, init, true);
       throw new AuthRequiredError('google-session');
     }
     return response;

@@ -67,12 +67,13 @@ export const it: Messages = {
     google: {
       title: 'Google Drive',
       text: 'I libri e le posizioni di lettura vengono salvati nella cartella nascosta dell’app sul tuo Google Drive. Funziona su computer e su Android: accedi con lo stesso account Google.',
-      unavailable: 'Non ancora configurato: serve un Client ID di Google. Come ottenerlo è spiegato nel file .env.example.',
+      unavailable: 'L’accesso con Google non è ancora disponibile qui.',
     },
     folder: {
       title: 'Cartella sul computer',
       text: 'L’app scrive in una cartella che un altro programma (Dropbox, OneDrive, Google Drive per desktop, Syncthing) sincronizza con il telefono. Sul telefono scegli poi lo stesso servizio, se è disponibile qui.',
       unavailable: 'Questo browser non consente l’accesso alle cartelle. Chrome ed Edge su computer sì.',
+      unavailableApp: 'Questo metodo non è ancora disponibile nell’app per Android.',
     },
     googleShort: 'Google Drive',
     folderShort: 'Cartella',
@@ -94,7 +95,9 @@ export const it: Messages = {
     },
     today: (time) => `oggi alle ${time}`,
     errors: {
-      'google-not-configured': 'Google Drive non è configurato: manca VITE_GOOGLE_CLIENT_ID',
+      'google-not-configured': 'L’accesso con Google non è ancora disponibile qui',
+      'google-not-registered': 'Google non ha riconosciuto questa app: la sua chiave di firma non è registrata in Google Cloud',
+      'google-network': 'Impossibile raggiungere Google. Controlla la connessione a Internet.',
       'google-script': 'Impossibile caricare l’accesso con Google. Controlla la connessione a Internet.',
       'google-popup-closed': 'La finestra di accesso a Google è stata chiusa',
       'google-popup-blocked': 'Il browser ha bloccato la finestra di accesso a Google. Consenti i pop-up per questo sito.',

@@ -67,12 +67,13 @@ export const fr: Messages = {
     google: {
       title: 'Google Drive',
       text: 'Les livres et les positions de lecture sont conservés dans le dossier masqué de l’application sur votre Google Drive. Fonctionne sur ordinateur et sur Android : connectez-vous avec le même compte Google.',
-      unavailable: 'Pas encore configuré : un Client ID de Google est nécessaire. La marche à suivre est décrite dans le fichier .env.example.',
+      unavailable: 'La connexion avec Google n’est pas encore disponible ici.',
     },
     folder: {
       title: 'Dossier sur l’ordinateur',
       text: 'L’application écrit dans un dossier qu’un autre programme (Dropbox, OneDrive, Google Drive pour ordinateur, Syncthing) synchronise avec votre téléphone. Sur le téléphone, choisissez alors le même service s’il est proposé ici.',
       unavailable: 'Ce navigateur ne donne pas accès aux dossiers. Chrome et Edge sur ordinateur le permettent.',
+      unavailableApp: 'Ce mode n’est pas encore disponible dans l’application Android.',
     },
     googleShort: 'Google Drive',
     folderShort: 'Dossier',
@@ -94,7 +95,9 @@ export const fr: Messages = {
     },
     today: (time) => `aujourd’hui à ${time}`,
     errors: {
-      'google-not-configured': 'Google Drive n’est pas configuré : VITE_GOOGLE_CLIENT_ID est absent',
+      'google-not-configured': 'La connexion avec Google n’est pas encore disponible ici',
+      'google-not-registered': 'Google n’a pas reconnu cette application : sa clé de signature n’est pas enregistrée dans Google Cloud',
+      'google-network': 'Impossible de joindre Google. Vérifiez votre connexion Internet.',
       'google-script': 'Impossible de charger la connexion Google. Vérifiez votre connexion Internet.',
       'google-popup-closed': 'La fenêtre de connexion Google a été fermée',
       'google-popup-blocked': 'Le navigateur a bloqué la fenêtre de connexion Google. Autorisez les fenêtres pop-up pour ce site.',

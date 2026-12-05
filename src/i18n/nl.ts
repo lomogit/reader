@@ -67,12 +67,13 @@ export const nl: Messages = {
     google: {
       title: 'Google Drive',
       text: 'Boeken en leesposities worden bewaard in een verborgen app-map in je Google Drive. Werkt op een computer en op Android: log in met hetzelfde Google-account.',
-      unavailable: 'Nog niet ingesteld: er is een Client ID van Google nodig. Hoe je die krijgt, staat in .env.example.',
+      unavailable: 'Inloggen met Google is hier nog niet beschikbaar.',
     },
     folder: {
       title: 'Map op deze computer',
       text: 'De app schrijft naar een map die een ander programma (Dropbox, OneDrive, Google Drive voor desktop, Syncthing) met je telefoon synchroniseert. Kies op je telefoon dan dezelfde dienst, als die hier beschikbaar is.',
       unavailable: 'Deze browser geeft geen toegang tot mappen. Chrome en Edge op een computer wel.',
+      unavailableApp: 'In de Android-app is deze methode nog niet beschikbaar.',
     },
     googleShort: 'Google Drive',
     folderShort: 'Map',
@@ -94,7 +95,9 @@ export const nl: Messages = {
     },
     today: (time) => `vandaag om ${time}`,
     errors: {
-      'google-not-configured': 'Google Drive is niet ingesteld: VITE_GOOGLE_CLIENT_ID ontbreekt',
+      'google-not-configured': 'Inloggen met Google is hier nog niet beschikbaar',
+      'google-not-registered': 'Google herkende deze app niet: de ondertekeningssleutel is niet geregistreerd in Google Cloud',
+      'google-network': 'Geen verbinding met Google. Controleer je internetverbinding.',
       'google-script': 'Kan Google-inloggen niet laden. Controleer je internetverbinding.',
       'google-popup-closed': 'Het Google-inlogvenster is gesloten',
       'google-popup-blocked': 'De browser heeft het Google-inlogvenster geblokkeerd. Sta pop-ups toe voor deze site.',

@@ -67,12 +67,13 @@ export const be: Messages = {
     google: {
       title: 'Google Дыск',
       text: 'Кнігі і месца чытання захоўваюцца ў схаванай папцы праграмы на вашым Google Дыску. Працуе на ПК і на Android: увайдзіце ў адзін і той самы ўліковы запіс Google.',
-      unavailable: 'Яшчэ не наладжана: патрэбны Client ID ад Google. Як яго атрымаць, апісана ў файле .env.example.',
+      unavailable: 'Уваход праз Google тут пакуль недаступны.',
     },
     folder: {
       title: 'Папка на камп’ютары',
       text: 'Праграма запісвае ў папку, якую іншая праграма (Dropbox, OneDrive, Google Дыск для ПК, Syncthing) сінхранізуе з тэлефонам. На тэлефоне тады выберыце той самы сэрвіс, калі ён тут ёсць.',
       unavailable: 'Гэты браўзер не дае доступу да папак. Падыходзяць Chrome і Edge на камп’ютары.',
+      unavailableApp: 'У праграме для Android гэты спосаб пакуль недаступны.',
     },
     googleShort: 'Google Дыск',
     folderShort: 'Папка',
@@ -94,7 +95,9 @@ export const be: Messages = {
     },
     today: (time) => `сёння а ${time}`,
     errors: {
-      'google-not-configured': 'Google Дыск не наладжаны: няма VITE_GOOGLE_CLIENT_ID',
+      'google-not-configured': 'Уваход праз Google тут пакуль недаступны',
+      'google-not-registered': 'Google не пазнаў гэтую праграму: яе ключ подпісу не зарэгістраваны ў Google Cloud',
+      'google-network': 'Няма злучэння з Google. Праверце інтэрнэт.',
       'google-script': 'Не ўдалося загрузіць уваход Google. Праверце злучэнне з інтэрнэтам.',
       'google-popup-closed': 'Акно ўваходу Google закрыта',
       'google-popup-blocked': 'Браўзер заблакаваў акно ўваходу Google. Дазвольце ўсплывальныя вокны для гэтага сайта.',

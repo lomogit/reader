@@ -67,12 +67,13 @@ export const sv: Messages = {
     google: {
       title: 'Google Drive',
       text: 'Böcker och läspositioner sparas i appens dolda mapp på din Google Drive. Fungerar på dator och Android: logga in med samma Google-konto.',
-      unavailable: 'Inte konfigurerat än: ett Client ID från Google behövs. Hur du skaffar det står i filen .env.example.',
+      unavailable: 'Inloggning med Google är inte tillgänglig här än.',
     },
     folder: {
       title: 'Mapp på datorn',
       text: 'Appen skriver till en mapp som ett annat program (Dropbox, OneDrive, Google Drive för datorn, Syncthing) synkroniserar med telefonen. Välj sedan samma tjänst på telefonen, om den finns här.',
       unavailable: 'Den här webbläsaren ger ingen åtkomst till mappar. Det gör Chrome och Edge på en dator.',
+      unavailableApp: 'Det här sättet är inte tillgängligt i Android-appen än.',
     },
     googleShort: 'Google Drive',
     folderShort: 'Mapp',
@@ -94,7 +95,9 @@ export const sv: Messages = {
     },
     today: (time) => `i dag kl. ${time}`,
     errors: {
-      'google-not-configured': 'Google Drive är inte konfigurerat: VITE_GOOGLE_CLIENT_ID saknas',
+      'google-not-configured': 'Inloggning med Google är inte tillgänglig här än',
+      'google-not-registered': 'Google kände inte igen appen: dess signeringsnyckel är inte registrerad i Google Cloud',
+      'google-network': 'Det går inte att nå Google. Kontrollera internetanslutningen.',
       'google-script': 'Det gick inte att läsa in Google-inloggningen. Kontrollera internetanslutningen.',
       'google-popup-closed': 'Google-inloggningsfönstret stängdes',
       'google-popup-blocked': 'Webbläsaren blockerade Google-inloggningsfönstret. Tillåt popup-fönster för den här webbplatsen.',

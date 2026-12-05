@@ -67,12 +67,13 @@ export const da: Messages = {
     google: {
       title: 'Google Drive',
       text: 'Bøger og læsepositioner gemmes i appens skjulte mappe på dit Google Drive. Virker på computer og Android: Log ind med den samme Google-konto.',
-      unavailable: 'Ikke konfigureret endnu: Der skal bruges et Client ID fra Google. Hvordan du får et, står i filen .env.example.',
+      unavailable: 'Log ind med Google er ikke tilgængeligt her endnu.',
     },
     folder: {
       title: 'Mappe på computeren',
       text: 'Appen skriver til en mappe, som et andet program (Dropbox, OneDrive, Google Drive til computer, Syncthing) synkroniserer med telefonen. Vælg så den samme tjeneste på telefonen, hvis den findes her.',
       unavailable: 'Denne browser giver ikke adgang til mapper. Det gør Chrome og Edge på en computer.',
+      unavailableApp: 'Denne metode er ikke tilgængelig i Android-appen endnu.',
     },
     googleShort: 'Google Drive',
     folderShort: 'Mappe',
@@ -94,7 +95,9 @@ export const da: Messages = {
     },
     today: (time) => `i dag kl. ${time}`,
     errors: {
-      'google-not-configured': 'Google Drive er ikke konfigureret: VITE_GOOGLE_CLIENT_ID mangler',
+      'google-not-configured': 'Log ind med Google er ikke tilgængeligt her endnu',
+      'google-not-registered': 'Google genkendte ikke appen: dens signeringsnøgle er ikke registreret i Google Cloud',
+      'google-network': 'Kan ikke få forbindelse til Google. Tjek din internetforbindelse.',
       'google-script': 'Google-login kunne ikke indlæses. Tjek din internetforbindelse.',
       'google-popup-closed': 'Google-loginvinduet blev lukket',
       'google-popup-blocked': 'Browseren blokerede Google-loginvinduet. Tillad pop op-vinduer for dette websted.',

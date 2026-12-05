@@ -67,12 +67,13 @@ export const en: Messages = {
     google: {
       title: 'Google Drive',
       text: 'Books and reading positions are kept in the app’s hidden folder in your Google Drive. Works on a computer and on Android: sign in with the same Google account.',
-      unavailable: 'Not set up yet: a Client ID from Google is needed. How to get one is described in .env.example.',
+      unavailable: 'Signing in with Google is not available here yet.',
     },
     folder: {
       title: 'Folder on this computer',
       text: 'The app writes to a folder that another program (Dropbox, OneDrive, Google Drive for desktop, Syncthing) keeps in step with your phone. On the phone, pick the same service if it is offered here.',
       unavailable: 'This browser gives no access to folders. Chrome and Edge on a computer do.',
+      unavailableApp: 'Not available in the Android app yet.',
     },
     googleShort: 'Google Drive',
     folderShort: 'Folder',
@@ -94,7 +95,9 @@ export const en: Messages = {
     },
     today: (time) => `today at ${time}`,
     errors: {
-      'google-not-configured': 'Google Drive is not set up: VITE_GOOGLE_CLIENT_ID is missing',
+      'google-not-configured': 'Signing in with Google is not available here yet',
+      'google-not-registered': 'Google did not recognise this app: its signing key is not registered in Google Cloud',
+      'google-network': 'Cannot reach Google. Check your internet connection.',
       'google-script': 'Could not load Google sign-in. Check your internet connection.',
       'google-popup-closed': 'The Google sign-in window was closed',
       'google-popup-blocked': 'The browser blocked the Google sign-in window. Allow pop-ups for this site.',

@@ -67,12 +67,13 @@ export const ro: Messages = {
     google: {
       title: 'Google Drive',
       text: 'Cărțile și pozițiile de citire sunt păstrate în folderul ascuns al aplicației din contul dvs. Google Drive. Funcționează pe computer și pe Android: conectați-vă cu același cont Google.',
-      unavailable: 'Încă nu este configurat: este nevoie de un Client ID de la Google. Cum îl obțineți este descris în fișierul .env.example.',
+      unavailable: 'Conectarea cu Google nu este încă disponibilă aici.',
     },
     folder: {
       title: 'Folder pe computer',
       text: 'Aplicația scrie într-un folder pe care alt program (Dropbox, OneDrive, Google Drive pentru computer, Syncthing) îl sincronizează cu telefonul. Pe telefon alegeți apoi același serviciu, dacă este disponibil aici.',
       unavailable: 'Acest browser nu oferă acces la foldere. Chrome și Edge pe computer oferă.',
+      unavailableApp: 'În aplicația pentru Android această metodă nu este încă disponibilă.',
     },
     googleShort: 'Google Drive',
     folderShort: 'Folder',
@@ -94,7 +95,9 @@ export const ro: Messages = {
     },
     today: (time) => `azi la ${time}`,
     errors: {
-      'google-not-configured': 'Google Drive nu este configurat: lipsește VITE_GOOGLE_CLIENT_ID',
+      'google-not-configured': 'Conectarea cu Google nu este încă disponibilă aici',
+      'google-not-registered': 'Google nu a recunoscut această aplicație: cheia ei de semnare nu este înregistrată în Google Cloud',
+      'google-network': 'Nu se poate contacta Google. Verificați conexiunea la internet.',
       'google-script': 'Nu s-a putut încărca conectarea Google. Verificați conexiunea la internet.',
       'google-popup-closed': 'Fereastra de conectare Google a fost închisă',
       'google-popup-blocked': 'Browserul a blocat fereastra de conectare Google. Permiteți ferestrele pop-up pentru acest site.',

@@ -67,12 +67,13 @@ export const hr: Messages = {
     google: {
       title: 'Google disk',
       text: 'Knjige i mjesto čitanja spremaju se u skrivenu mapu aplikacije na vašem Google disku. Radi na računalu i na Androidu: prijavite se na isti Google račun.',
-      unavailable: 'Još nije postavljeno: potreban je Client ID od Googlea. Kako ga dobiti, opisano je u datoteci .env.example.',
+      unavailable: 'Prijava putem Googlea ovdje još nije dostupna.',
     },
     folder: {
       title: 'Mapa na računalu',
       text: 'Aplikacija zapisuje u mapu koju drugi program (Dropbox, OneDrive, Google disk za računalo, Syncthing) sinkronizira s telefonom. Na telefonu tada odaberite istu uslugu ako je ovdje dostupna.',
       unavailable: 'Ovaj preglednik ne daje pristup mapama. Odgovaraju Chrome i Edge na računalu.',
+      unavailableApp: 'U aplikaciji za Android ovaj način još nije dostupan.',
     },
     googleShort: 'Google disk',
     folderShort: 'Mapa',
@@ -94,7 +95,9 @@ export const hr: Messages = {
     },
     today: (time) => `danas u ${time}`,
     errors: {
-      'google-not-configured': 'Google disk nije postavljen: nedostaje VITE_GOOGLE_CLIENT_ID',
+      'google-not-configured': 'Prijava putem Googlea ovdje još nije dostupna',
+      'google-not-registered': 'Google nije prepoznao ovu aplikaciju: njezin ključ za potpisivanje nije registriran u Google Cloudu',
+      'google-network': 'Nema veze s Googleom. Provjeri internetsku vezu.',
       'google-script': 'Učitavanje Google prijave nije uspjelo. Provjerite internetsku vezu.',
       'google-popup-closed': 'Prozor za Google prijavu je zatvoren',
       'google-popup-blocked': 'Preglednik je blokirao prozor za Google prijavu. Dopustite skočne prozore za ovu web-lokaciju.',

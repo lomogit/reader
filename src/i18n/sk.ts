@@ -67,12 +67,13 @@ export const sk: Messages = {
     google: {
       title: 'Disk Google',
       text: 'Knihy a pozícia čítania sa ukladajú do skrytého priečinka aplikácie na vašom Disku Google. Funguje na počítači aj v Androide: prihláste sa do rovnakého účtu Google.',
-      unavailable: 'Zatiaľ nie je nastavené: je potrebné Client ID od Googlu. Ako ho získať, je opísané v súbore .env.example.',
+      unavailable: 'Prihlásenie cez Google tu zatiaľ nie je dostupné.',
     },
     folder: {
       title: 'Priečinok v počítači',
       text: 'Aplikácia zapisuje do priečinka, ktorý iný program (Dropbox, OneDrive, Disk Google pre počítač, Syncthing) synchronizuje s telefónom. V telefóne potom vyberte rovnakú službu, ak je tu k dispozícii.',
       unavailable: 'Tento prehliadač neumožňuje prístup k priečinkom. Funguje to v prehliadačoch Chrome a Edge na počítači.',
+      unavailableApp: 'V aplikácii pre Android tento spôsob zatiaľ nie je dostupný.',
     },
     googleShort: 'Disk Google',
     folderShort: 'Priečinok',
@@ -94,7 +95,9 @@ export const sk: Messages = {
     },
     today: (time) => `dnes o ${time}`,
     errors: {
-      'google-not-configured': 'Disk Google nie je nastavený: chýba VITE_GOOGLE_CLIENT_ID',
+      'google-not-configured': 'Prihlásenie cez Google tu zatiaľ nie je dostupné',
+      'google-not-registered': 'Google túto aplikáciu nerozpoznal: jej podpisový kľúč nie je zaregistrovaný v Google Cloud',
+      'google-network': 'Nedá sa spojiť s Googlom. Skontrolujte pripojenie na internet.',
       'google-script': 'Nepodarilo sa načítať prihlásenie Google. Skontrolujte pripojenie k internetu.',
       'google-popup-closed': 'Okno prihlásenia Google bolo zatvorené',
       'google-popup-blocked': 'Prehliadač zablokoval okno prihlásenia Google. Povoľte pre tento web vyskakovacie okná.',
