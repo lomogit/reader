@@ -58,6 +58,8 @@ declare module 'foliate-js/view.js' {
     tocItem?: TocItem | null;
     /** The section on screen. */
     section?: { current: number; total: number };
+    /** The text on screen. */
+    range?: Range;
   }
 
   /** A link inside the book was clicked; cancel the event to stop foliate following it. */
@@ -68,6 +70,11 @@ declare module 'foliate-js/view.js' {
 
   export interface Renderer extends HTMLElement {
     setStyles?: (css: string) => void;
+    /** The sections laid out now, each a document of its own. */
+    getContents(): { doc: Document; index: number }[];
+    nextSection(): Promise<void>;
+    /** Shows the page with this place on it. */
+    scrollToAnchor(anchor: Range | Element | number, select?: boolean): Promise<void>;
     /** Paginated mode: the screen within the section, 1-based. */
     page?: number;
     /** Paginated mode: the section's screens plus one blank on either side. */
@@ -87,7 +94,32 @@ declare module 'foliate-js/view.js' {
     getCFI(index: number, range?: Range): string;
     goLeft(): Promise<void>;
     goRight(): Promise<void>;
+    /** The next page (or screen, scrolled) in reading order. */
+    next(distance?: number): Promise<void>;
   }
 
   export function makeBook(file: Blob | string): Promise<FoliateBook>;
+}
+
+declare module 'foliate-js/text-walker.js' {
+  export const textWalker: unknown;
+}
+
+/**
+ * Splits a section into blocks and those into sentences (or words), each named by
+ * a <mark> in the SSML a block is given as; setMark(name) hands its range to `highlight`.
+ */
+declare module 'foliate-js/tts.js' {
+  export class TTS {
+    constructor(doc: Document, textWalker: unknown, highlight: (range: Range) => void, granularity?: 'word' | 'sentence');
+    doc: Document;
+    highlight: (range: Range) => void;
+    /** The first block. */
+    start(): string | undefined;
+    /** The next block, or undefined after the last. */
+    next(): string | undefined;
+    /** The block with this place, from its sentence on. */
+    from(range: Range): string | undefined;
+    setMark(mark: string): void;
+  }
 }

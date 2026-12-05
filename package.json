@@ -1,7 +1,7 @@
 {
   "name": "reader",
   "private": true,
-  "version": "0.6.1",
+  "version": "0.7.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,6 +14,8 @@
     "android:open": "cap open android"
   },
   "dependencies": {
+    "@capacitor-community/keep-awake": "8.0.1",
+    "@capacitor-community/text-to-speech": "8.0.2",
     "@capacitor/android": "8.6.3",
     "@capacitor/core": "8.6.3",
     "foliate-js": "^1.0.1",

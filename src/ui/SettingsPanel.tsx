@@ -14,14 +14,28 @@ import {
   TEXT_ALIGNS,
   THEMES,
 } from '../core/settings';
+import {
+  SPEECH_PAUSES,
+  SPEECH_PITCH_MAX,
+  SPEECH_PITCH_MIN,
+  SPEECH_RATE_MAX,
+  SPEECH_RATE_MIN,
+  SPEECH_STEP,
+  langBase,
+  voicesFor,
+  type Voice,
+} from '../core/speech';
 import type { Flow, FontFamily, ReaderSettings } from '../core/types';
 import { useI18n } from '../i18n';
+import { getSpeaker } from '../speech/speaker';
 
 const FLOWS: Flow[] = ['paginated', 'scrolled'];
 
 interface Props {
   settings: ReaderSettings;
   onChange: (change: Partial<ReaderSettings>) => void;
+  /** The open book's language, for the voices that can read it. */
+  bookLang?: string;
 }
 
 /** − value + */
@@ -109,13 +123,37 @@ function step<T extends number>(steps: readonly T[], current: T, by: 1 | -1): T 
   return steps[steps.indexOf(current) + by] ?? null;
 }
 
-export function SettingsPanel({ settings, onChange }: Props) {
+/** One more or one less tenth, or null past the end. */
+function tenth(value: number, by: 1 | -1, min: number, max: number): number | null {
+  const next = Math.round((value + by * SPEECH_STEP) * 10) / 10;
+  return next < min - 1e-9 || next > max + 1e-9 ? null : next;
+}
+
+export function SettingsPanel({ settings, onChange, bookLang }: Props) {
   const t = useI18n();
   const r = t.reader;
   const [fonts, setFonts] = useState<UserFont[]>([]);
   const [fontError, setFontError] = useState(false);
   const [adding, setAdding] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+
+  const speaker = getSpeaker();
+  const [voices, setVoices] = useState<Voice[] | null>(null);
+  useEffect(() => {
+    if (!speaker.isAvailable()) return;
+    let cancelled = false;
+    void speaker
+      .voices()
+      .catch(() => [])
+      .then((list) => {
+        if (!cancelled) setVoices(list);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [speaker]);
+  const lang = langBase(bookLang);
+  const bookVoices = voices && lang ? voicesFor(voices, lang) : [];
 
   useEffect(() => {
     let cancelled = false;
@@ -167,6 +205,10 @@ export function SettingsPanel({ settings, onChange }: Props) {
   const sideMargin = (by: 1 | -1) => {
     const next = step(SIDE_MARGINS, settings.sideMargin as (typeof SIDE_MARGINS)[number], by);
     return next === null ? null : () => onChange({ sideMargin: next });
+  };
+  const speechStep = (key: 'speechRate' | 'speechPitch', by: 1 | -1, min: number, max: number) => {
+    const next = tenth(settings[key], by, min, max);
+    return next === null ? null : () => onChange({ [key]: next });
   };
   const edgeMargin = (by: 1 | -1) => {
     const next = step(EDGE_MARGINS, settings.edgeMargin as (typeof EDGE_MARGINS)[number], by);
@@ -384,6 +426,89 @@ export function SettingsPanel({ settings, onChange }: Props) {
             ))}
           </div>
           <p className="panel__hint">{r.columnsHint}</p>
+        </section>
+      )}
+
+      {speaker.isAvailable() && (
+        <section>
+          <h3>{r.speech.title}</h3>
+          {lang && voices && (
+            <label className="panel__field">
+              <span>{r.speech.voice}</span>
+              <select
+                value={settings.speechVoices[lang] ?? ''}
+                disabled={bookVoices.length === 0}
+                onChange={(event) => {
+                  const { [lang]: _, ...others } = settings.speechVoices;
+                  const id = event.target.value;
+                  onChange({ speechVoices: id ? { ...others, [lang]: id } : others });
+                }}
+              >
+                <option value="">{r.speech.voiceAuto}</option>
+                {bookVoices.map((voice) => (
+                  <option key={voice.id} value={voice.id}>
+                    {voice.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {lang && voices && bookVoices.length === 0 && <p className="panel__hint">{r.speech.noVoices}</p>}
+          {speaker.installVoices && (
+            <div className="panel__row">
+              <button className="link-button" onClick={() => void speaker.installVoices?.()}>
+                {r.speech.installVoices}
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {speaker.isAvailable() && (
+        <Stepper
+          label={r.speech.rate}
+          value={`×${settings.speechRate.toFixed(1)}`}
+          lessLabel={`${r.speech.rate}: ${r.less}`}
+          moreLabel={`${r.speech.rate}: ${r.more}`}
+          onLess={speechStep('speechRate', -1, SPEECH_RATE_MIN, SPEECH_RATE_MAX)}
+          onMore={speechStep('speechRate', 1, SPEECH_RATE_MIN, SPEECH_RATE_MAX)}
+        />
+      )}
+
+      {speaker.isAvailable() && (
+        <Stepper
+          label={r.speech.pitch}
+          value={settings.speechPitch.toFixed(1)}
+          lessLabel={`${r.speech.pitch}: ${r.less}`}
+          moreLabel={`${r.speech.pitch}: ${r.more}`}
+          onLess={speechStep('speechPitch', -1, SPEECH_PITCH_MIN, SPEECH_PITCH_MAX)}
+          onMore={speechStep('speechPitch', 1, SPEECH_PITCH_MIN, SPEECH_PITCH_MAX)}
+        />
+      )}
+
+      {speaker.isAvailable() && (
+        <section>
+          <h3>{r.speech.pauseLength}</h3>
+          <div className="choices">
+            {SPEECH_PAUSES.map((pause) => (
+              <button
+                key={pause}
+                className={`choice${settings.speechPause === pause ? ' is-active' : ''}`}
+                onClick={() => onChange({ speechPause: pause })}
+              >
+                {r.speech.pauses[pause]}
+              </button>
+            ))}
+          </div>
+          <label className="panel__row">
+            <span>{r.speech.dialogue}</span>
+            <input
+              type="checkbox"
+              checked={settings.speechDialogue}
+              onChange={(event) => onChange({ speechDialogue: event.target.checked })}
+            />
+          </label>
+          <p className="panel__hint">{r.speech.dialogueHint}</p>
         </section>
       )}
 

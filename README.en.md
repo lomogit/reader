@@ -21,6 +21,11 @@ device, and the place where you stopped moves between your computer and your pho
   - alignment, indented or spaced paragraphs, hyphenation;
   - side, top and bottom margins, one or two pages side by side.
 - **Themes:** same as system, light, sepia, green, dark, black, and custom background and text colours.
+- **Reading aloud** with the device’s voices: the sentence being read is highlighted,
+  pages and chapters turn by themselves. Choose the voice, speed, pitch and pauses
+  between paragraphs; dialogue is said in a slightly different tone. The screen stays
+  on while it reads. On Android it uses the phone’s speech engine (usually Google’s);
+  on the website, the browser’s voices.
 - **Notes** open in a box over the text instead of sending you to the end of the book.
   They are found even in books converted from PDF, where note links point to the
   wrong place.
@@ -37,7 +42,8 @@ device, and the place where you stopped moves between your computer and your pho
 
 There is no server. Books, settings and reading positions are stored in the browser
 or the app itself. Sync writes only to the storage you choose. No ads, no analytics.
-See the [privacy policy](https://lomogit.github.io/reader/privacy.html).
+When reading aloud, online voices (☁ on Android, “Online”/“Natural” in browsers) receive the
+sentence being read; offline voices send nothing. See the [privacy policy](https://lomogit.github.io/reader/privacy.html).
 
 ## Development
 
