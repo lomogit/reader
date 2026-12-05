@@ -10,6 +10,8 @@ declare module 'foliate-js/view.js' {
   }
 
   export interface Section {
+    /** EPUB: the section's path in the book, which links and the contents use. */
+    id?: string | number;
     /** Length in bytes; with `linear` 'no' the section is outside the reading order. */
     size?: number;
     linear?: string;
@@ -76,7 +78,7 @@ declare module 'foliate-js/view.js' {
     book: FoliateBook;
     renderer: Renderer;
     lastLocation?: RelocateDetail;
-    open(file: Blob | string): Promise<void>;
+    open(book: Blob | string | FoliateBook): Promise<void>;
     init(options: { lastLocation?: string | null; showTextStart?: boolean }): Promise<void>;
     close(): void;
     goTo(target: string | number): Promise<unknown>;
