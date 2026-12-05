@@ -160,7 +160,7 @@ export async function syncLibrary(provider: SyncProvider, local: LocalLibrary, s
     } catch (error) {
       if (error instanceof NotFoundError) continue; // Removed by another device mid-way.
       if (error instanceof Error && error.name === 'AuthRequiredError') throw error;
-      console.warn(`Не вдалося завантажити книгу ${id}`, error);
+      console.warn(`Could not download book ${id}`, error);
     }
   }
 

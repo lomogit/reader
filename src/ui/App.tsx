@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { loadSettings, storeSettings } from '../core/settings';
 import type { ReaderSettings } from '../core/types';
+import { useI18n } from '../i18n';
 import { usePwa } from '../pwa';
 import { Library } from './Library';
 import { Reader } from './Reader';
@@ -23,6 +24,7 @@ export function App() {
   }, [settings.theme]);
 
   const { applyUpdate } = usePwa();
+  const t = useI18n();
 
   return (
     <>
@@ -38,9 +40,9 @@ export function App() {
       )}
       {applyUpdate && (
         <div className="update" role="status">
-          <span>Доступна нова версія Читалки.</span>
+          <span>{t.pwa.updateReady}</span>
           <button className="button button--primary" onClick={applyUpdate}>
-            Оновити
+            {t.pwa.update}
           </button>
         </div>
       )}

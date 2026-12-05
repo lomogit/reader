@@ -749,3 +749,57 @@ button:disabled {
     padding-top: calc(4px + env(safe-area-inset-top));
   }
 }
+
+/* ---------- Мова ---------- */
+
+.language {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.language__icon {
+  position: absolute;
+  left: 10px;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.language select {
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 8px 28px 8px 32px;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    right 14px center,
+    right 9px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.language select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* On a phone the title gets its own line and the actions a full row under it. */
+@media (max-width: 560px) {
+  .library__header {
+    flex-wrap: wrap;
+  }
+
+  .library__actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .library__actions .button--primary {
+    margin-left: auto;
+  }
+}

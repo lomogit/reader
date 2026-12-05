@@ -13,7 +13,7 @@ import type { ReadingPosition } from '../core/types';
 import { readRemotePosition, syncLibrary, writeRemotePosition, type LocalLibrary, type SyncResult, type SyncState } from './engine';
 import { FolderProvider } from './folder';
 import { GoogleDriveProvider } from './googleDrive';
-import { AuthRequiredError, type SyncProvider } from './SyncProvider';
+import { AuthRequiredError, SyncError, type SyncErrorCode, type SyncProvider } from './SyncProvider';
 
 /**
  * The one place the app talks to sync: which provider the user chose, its state
@@ -33,7 +33,13 @@ export interface SyncSnapshot {
   status: SyncStatus;
   lastSyncAt?: number;
   lastResult?: SyncResult;
-  error?: string;
+  error?: SyncErrorInfo;
+}
+
+/** An error to show: a code the interface translates, and untranslated specifics if any. */
+export interface SyncErrorInfo {
+  code: SyncErrorCode | 'other';
+  detail?: string;
 }
 
 const PROVIDER_KEY = 'reader.sync.provider';
@@ -95,8 +101,9 @@ function loadState(): SyncState {
   }
 }
 
-function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+function describe(error: unknown): SyncErrorInfo {
+  if (error instanceof SyncError) return error.detail ? { code: error.code, detail: error.detail } : { code: error.code };
+  return { code: 'other', detail: error instanceof Error ? error.message : String(error) };
 }
 
 function current(): SyncProvider | null {
@@ -123,7 +130,7 @@ export async function initSync(): Promise<void> {
       update({ providerId: null, status: 'off' });
     }
   } catch (error) {
-    update({ status: 'error', error: message(error) });
+    update({ status: 'error', error: describe(error) });
   }
 
   window.addEventListener('online', () => void syncNow());
@@ -151,9 +158,9 @@ export async function connect(providerId: ProviderId): Promise<void> {
   } catch (error) {
     if (switching) {
       localStorage.removeItem(PROVIDER_KEY);
-      update({ providerId: null, status: 'off', error: message(error) });
+      update({ providerId: null, status: 'off', error: describe(error) });
     } else {
-      update({ status: 'needs-auth', error: message(error) });
+      update({ status: 'needs-auth', error: describe(error) });
     }
   }
 }
@@ -188,8 +195,8 @@ export function syncNow(): Promise<void> {
       update({ status: 'idle', lastSyncAt: now, lastResult: result });
     } catch (error) {
       console.error(error);
-      if (error instanceof AuthRequiredError) update({ status: 'needs-auth', error: error.message });
-      else update({ status: 'error', error: message(error) });
+      if (error instanceof AuthRequiredError) update({ status: 'needs-auth', error: describe(error) });
+      else update({ status: 'error', error: describe(error) });
     } finally {
       localStorage.setItem(STATE_KEY, JSON.stringify(state));
       running = null;
@@ -206,8 +213,8 @@ export async function fetchRemotePosition(bookId: string): Promise<ReadingPositi
   try {
     return await readRemotePosition(provider, bookId);
   } catch (error) {
-    if (error instanceof AuthRequiredError) update({ status: 'needs-auth', error: error.message });
-    else console.warn('Не вдалося прочитати позицію з синхронізації', error);
+    if (error instanceof AuthRequiredError) update({ status: 'needs-auth', error: describe(error) });
+    else console.warn('Could not read the synced position', error);
     return undefined;
   }
 }
@@ -219,7 +226,7 @@ export async function pushRemotePosition(bookId: string, position: ReadingPositi
   try {
     await writeRemotePosition(provider, bookId, position);
   } catch (error) {
-    if (error instanceof AuthRequiredError) update({ status: 'needs-auth', error: error.message });
-    else console.warn('Не вдалося надіслати позицію', error);
+    if (error instanceof AuthRequiredError) update({ status: 'needs-auth', error: describe(error) });
+    else console.warn('Could not send the position', error);
   }
 }
