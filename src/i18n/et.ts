@@ -67,12 +67,13 @@ export const et: Messages = {
     google: {
       title: 'Google Drive',
       text: 'Raamatud ja lugemiskohad hoitakse rakenduse peidetud kaustas sinu Google Drive’is. Töötab arvutis ja Androidis: logi sisse sama Google’i kontoga.',
-      unavailable: 'Pole veel seadistatud: vaja on Google’i Client ID-d. Kuidas seda saada, on kirjas failis .env.example.',
+      unavailable: 'Google’iga sisselogimine pole siin veel saadaval.',
     },
     folder: {
       title: 'Kaust arvutis',
       text: 'Rakendus kirjutab kausta, mida mõni teine programm (Dropbox, OneDrive, Google Drive arvutile, Syncthing) telefoniga sünkroonib. Vali siis telefonis sama teenus, kui see siin olemas on.',
       unavailable: 'See brauser ei anna juurdepääsu kaustadele. Arvutis sobivad Chrome ja Edge.',
+      unavailableApp: 'Androidi rakenduses see viis veel saadaval pole.',
     },
     googleShort: 'Google Drive',
     folderShort: 'Kaust',
@@ -94,7 +95,9 @@ export const et: Messages = {
     },
     today: (time) => `täna kell ${time}`,
     errors: {
-      'google-not-configured': 'Google Drive pole seadistatud: VITE_GOOGLE_CLIENT_ID puudub',
+      'google-not-configured': 'Google’iga sisselogimine pole siin veel saadaval',
+      'google-not-registered': 'Google ei tundnud rakendust ära: selle allkirjavõti pole Google Cloudis registreeritud',
+      'google-network': 'Google’iga ei saa ühendust. Kontrolli internetiühendust.',
       'google-script': 'Google’i sisselogimist ei õnnestunud laadida. Kontrolli internetiühendust.',
       'google-popup-closed': 'Google’i sisselogimisaken suleti',
       'google-popup-blocked': 'Brauser blokeeris Google’i sisselogimisakna. Luba sellel saidil hüpikaknad.',

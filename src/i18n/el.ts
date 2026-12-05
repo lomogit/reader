@@ -67,12 +67,13 @@ export const el: Messages = {
     google: {
       title: 'Google Drive',
       text: 'Τα βιβλία και η θέση ανάγνωσης αποθηκεύονται σε κρυφό φάκελο της εφαρμογής στο Google Drive σας. Λειτουργεί σε υπολογιστή και σε Android: συνδεθείτε με τον ίδιο λογαριασμό Google.',
-      unavailable: 'Δεν έχει ρυθμιστεί ακόμη: χρειάζεται ένα Client ID από την Google. Ο τρόπος απόκτησής του περιγράφεται στο αρχείο .env.example.',
+      unavailable: 'Η σύνδεση με Google δεν είναι ακόμη διαθέσιμη εδώ.',
     },
     folder: {
       title: 'Φάκελος στον υπολογιστή',
       text: 'Η εφαρμογή γράφει σε έναν φάκελο που ένα άλλο πρόγραμμα (Dropbox, OneDrive, Google Drive για υπολογιστή, Syncthing) συγχρονίζει με το τηλέφωνο. Στο τηλέφωνο επιλέξτε τότε την ίδια υπηρεσία, αν είναι διαθέσιμη εδώ.',
       unavailable: 'Αυτό το πρόγραμμα περιήγησης δεν δίνει πρόσβαση σε φακέλους. Κατάλληλα είναι τα Chrome και Edge σε υπολογιστή.',
+      unavailableApp: 'Αυτός ο τρόπος δεν είναι ακόμη διαθέσιμος στην εφαρμογή Android.',
     },
     googleShort: 'Google Drive',
     folderShort: 'Φάκελος',
@@ -94,7 +95,9 @@ export const el: Messages = {
     },
     today: (time) => `σήμερα στις ${time}`,
     errors: {
-      'google-not-configured': 'Το Google Drive δεν έχει ρυθμιστεί: λείπει το VITE_GOOGLE_CLIENT_ID',
+      'google-not-configured': 'Η σύνδεση με Google δεν είναι ακόμη διαθέσιμη εδώ',
+      'google-not-registered': 'Η Google δεν αναγνώρισε την εφαρμογή: το κλειδί υπογραφής της δεν είναι καταχωρισμένο στο Google Cloud',
+      'google-network': 'Δεν υπάρχει σύνδεση με την Google. Ελέγξτε τη σύνδεση στο διαδίκτυο.',
       'google-script': 'Δεν ήταν δυνατή η φόρτωση της σύνδεσης Google. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο.',
       'google-popup-closed': 'Το παράθυρο σύνδεσης Google έκλεισε',
       'google-popup-blocked': 'Το πρόγραμμα περιήγησης απέκλεισε το παράθυρο σύνδεσης Google. Επιτρέψτε τα αναδυόμενα παράθυρα για αυτόν τον ιστότοπο.',

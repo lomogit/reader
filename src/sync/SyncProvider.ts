@@ -59,6 +59,8 @@ export type SyncErrorCode =
   | 'google-session'
   | 'google-http'
   | 'google-upload'
+  | 'google-not-registered'
+  | 'google-network'
   | 'folder-unsupported'
   | 'folder-permission'
   | 'bad-path'

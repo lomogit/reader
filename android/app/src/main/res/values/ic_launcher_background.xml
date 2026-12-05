@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#2F6F5E</color>
+    <!-- The page colour of the app (public/manifest.webmanifest), shown while it starts. -->
+    <color name="app_background">#FAF9F6</color>
+</resources>

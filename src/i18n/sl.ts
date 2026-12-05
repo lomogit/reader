@@ -67,12 +67,13 @@ export const sl: Messages = {
     google: {
       title: 'Google Drive',
       text: 'Knjige in položaj branja so shranjeni v skriti mapi aplikacije v storitvi Google Drive. Deluje v računalniku in v napravah Android: prijavite se v isti račun Google.',
-      unavailable: 'Še ni nastavljeno: potreben je Client ID od Googla. Kako ga dobite, je opisano v datoteki .env.example.',
+      unavailable: 'Prijava z Googlom tu še ni na voljo.',
     },
     folder: {
       title: 'Mapa v računalniku',
       text: 'Aplikacija piše v mapo, ki jo drug program (Dropbox, OneDrive, Google Drive za računalnik, Syncthing) sinhronizira s telefonom. V telefonu nato izberite isto storitev, če je na voljo tukaj.',
       unavailable: 'Ta brskalnik ne omogoča dostopa do map. To podpirata Chrome in Edge v računalniku.',
+      unavailableApp: 'V aplikaciji za Android ta način še ni na voljo.',
     },
     googleShort: 'Google Drive',
     folderShort: 'Mapa',
@@ -94,7 +95,9 @@ export const sl: Messages = {
     },
     today: (time) => `danes ob ${time}`,
     errors: {
-      'google-not-configured': 'Google Drive ni nastavljen: manjka VITE_GOOGLE_CLIENT_ID',
+      'google-not-configured': 'Prijava z Googlom tu še ni na voljo',
+      'google-not-registered': 'Google te aplikacije ni prepoznal: njen podpisni ključ ni registriran v Google Cloud',
+      'google-network': 'Ni povezave z Googlom. Preveri internetno povezavo.',
       'google-script': 'Prijave Google ni bilo mogoče naložiti. Preverite internetno povezavo.',
       'google-popup-closed': 'Okno za prijavo v Google je bilo zaprto',
       'google-popup-blocked': 'Brskalnik je blokiral okno za prijavo v Google. Za to spletno mesto dovolite pojavna okna.',

@@ -67,12 +67,13 @@ export const lt: Messages = {
     google: {
       title: 'Google Drive',
       text: 'Knygos ir skaitymo vieta saugomos paslėptame programėlės aplanke jūsų Google Drive. Veikia kompiuteryje ir Android įrenginiuose: prisijunkite prie tos pačios Google paskyros.',
-      unavailable: 'Dar nenustatyta: reikia Google Client ID. Kaip jį gauti, aprašyta faile .env.example.',
+      unavailable: 'Prisijungimas per Google čia dar nepasiekiamas.',
     },
     folder: {
       title: 'Aplankas kompiuteryje',
       text: 'Programėlė rašo į aplanką, kurį kita programa (Dropbox, OneDrive, Google Drive kompiuteriui, Syncthing) sinchronizuoja su telefonu. Telefone tada pasirinkite tą pačią paslaugą, jei ji čia yra.',
       unavailable: 'Ši naršyklė nesuteikia prieigos prie aplankų. Tinka Chrome ir Edge kompiuteryje.',
+      unavailableApp: 'Android programoje šis būdas dar nepasiekiamas.',
     },
     googleShort: 'Google Drive',
     folderShort: 'Aplankas',
@@ -94,7 +95,9 @@ export const lt: Messages = {
     },
     today: (time) => `šiandien ${time}`,
     errors: {
-      'google-not-configured': 'Google Drive nenustatytas: trūksta VITE_GOOGLE_CLIENT_ID',
+      'google-not-configured': 'Prisijungimas per Google čia dar nepasiekiamas',
+      'google-not-registered': 'Google neatpažino šios programos: jos pasirašymo raktas neužregistruotas Google Cloud',
+      'google-network': 'Nepavyksta susisiekti su Google. Patikrinkite interneto ryšį.',
       'google-script': 'Nepavyko įkelti Google prisijungimo. Patikrinkite interneto ryšį.',
       'google-popup-closed': 'Google prisijungimo langas uždarytas',
       'google-popup-blocked': 'Naršyklė užblokavo Google prisijungimo langą. Leiskite iššokančiuosius langus šioje svetainėje.',

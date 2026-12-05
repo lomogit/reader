@@ -193,6 +193,8 @@ button:disabled {
 }
 
 .card__cover {
+  /* Older Android WebViews do not stretch it inside the button without an explicit width. */
+  width: 100%;
   aspect-ratio: 2 / 3;
   border-radius: 6px;
   overflow: hidden;

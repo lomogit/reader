@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The open book from public/icon.svg, inside the safe zone of an adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.2"
+        android:scaleY="0.2"
+        android:translateX="2.8"
+        android:translateY="2.2">
+        <path android:fillColor="#FAF6EC" android:pathData="M256,176C216,150 160,140 112,148V352C160,344 216,352 256,378Z" />
+        <path android:fillColor="#F1EAD8" android:pathData="M256,176C296,150 352,140 400,148V352C352,344 296,352 256,378Z" />
+        <path android:strokeColor="#2F6F5E" android:strokeWidth="6" android:strokeLineCap="round" android:pathData="M256,180V374" />
+        <path
+            android:strokeColor="#2F6F5E"
+            android:strokeAlpha="0.3"
+            android:strokeWidth="8"
+            android:strokeLineCap="round"
+            android:pathData="M140,196C170,192 200,196 228,206M140,228C170,224 200,228 228,238M140,260C170,256 200,260 228,270M140,292C170,288 200,292 228,302M284,238C312,228 342,224 372,228M284,270C312,260 342,256 372,260M284,302C312,292 342,288 372,292" />
+        <path android:fillColor="#E0A458" android:pathData="M332,142V218L348,204L364,218V140C352,139 342,140 332,142Z" />
+    </group>
+</vector>

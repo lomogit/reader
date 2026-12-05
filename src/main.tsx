@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { initBackButton } from './backButton';
 import { initI18n } from './i18n';
 import { initPwa } from './pwa';
 import { initSync } from './sync/manager';
@@ -7,6 +8,7 @@ import { App } from './ui/App';
 import './ui/styles.css';
 
 initPwa();
+initBackButton();
 void initSync();
 
 const root = document.getElementById('root');

@@ -67,12 +67,13 @@ export const hu: Messages = {
     google: {
       title: 'Google Drive',
       text: 'A könyvek és az olvasási hely az alkalmazás rejtett mappájában tárolódnak az Ön Google Drive-ján. Számítógépen és Androidon is működik: jelentkezzen be ugyanabba a Google-fiókba.',
-      unavailable: 'Még nincs beállítva: szükség van egy Google Client ID-re. A beszerzés módját a .env.example fájl írja le.',
+      unavailable: 'A Google-bejelentkezés itt még nem érhető el.',
     },
     folder: {
       title: 'Mappa a számítógépen',
       text: 'Az alkalmazás egy olyan mappába ír, amelyet egy másik program (Dropbox, OneDrive, Google Drive asztali gépre, Syncthing) szinkronizál a telefonnal. A telefonon ilyenkor válassza ugyanazt a szolgáltatást, ha itt elérhető.',
       unavailable: 'Ez a böngésző nem ad hozzáférést a mappákhoz. Számítógépen a Chrome és az Edge alkalmas erre.',
+      unavailableApp: 'Az Android-alkalmazásban ez a mód még nem érhető el.',
     },
     googleShort: 'Google Drive',
     folderShort: 'Mappa',
@@ -94,7 +95,9 @@ export const hu: Messages = {
     },
     today: (time) => `ma ${time}-kor`,
     errors: {
-      'google-not-configured': 'A Google Drive nincs beállítva: hiányzik a VITE_GOOGLE_CLIENT_ID',
+      'google-not-configured': 'A Google-bejelentkezés itt még nem érhető el',
+      'google-not-registered': 'A Google nem ismerte fel az alkalmazást: az aláírókulcsa nincs regisztrálva a Google Cloudban',
+      'google-network': 'Nem érhető el a Google. Ellenőrizze az internetkapcsolatot.',
       'google-script': 'Nem sikerült betölteni a Google-bejelentkezést. Ellenőrizze az internetkapcsolatot.',
       'google-popup-closed': 'A Google bejelentkezési ablaka bezárult',
       'google-popup-blocked': 'A böngésző letiltotta a Google bejelentkezési ablakát. Engedélyezze a felugró ablakokat ezen a webhelyen.',

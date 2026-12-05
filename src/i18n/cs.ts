@@ -67,12 +67,13 @@ export const cs: Messages = {
     google: {
       title: 'Disk Google',
       text: 'Knihy a pozice čtení se ukládají do skryté složky aplikace na vašem Disku Google. Funguje na počítači i na Androidu: přihlaste se ke stejnému účtu Google.',
-      unavailable: 'Zatím není nastaveno: je potřeba Client ID od Googlu. Jak ho získat, je popsáno v souboru .env.example.',
+      unavailable: 'Přihlášení přes Google tu zatím není k dispozici.',
     },
     folder: {
       title: 'Složka v počítači',
       text: 'Aplikace zapisuje do složky, kterou jiný program (Dropbox, OneDrive, Disk Google pro počítač, Syncthing) synchronizuje s telefonem. V telefonu pak zvolte stejnou službu, pokud je tu k dispozici.',
       unavailable: 'Tento prohlížeč neumožňuje přístup ke složkám. Funguje to v prohlížečích Chrome a Edge na počítači.',
+      unavailableApp: 'V aplikaci pro Android tento způsob zatím není k dispozici.',
     },
     googleShort: 'Disk Google',
     folderShort: 'Složka',
@@ -94,7 +95,9 @@ export const cs: Messages = {
     },
     today: (time) => `dnes v ${time}`,
     errors: {
-      'google-not-configured': 'Disk Google není nastaven: chybí VITE_GOOGLE_CLIENT_ID',
+      'google-not-configured': 'Přihlášení přes Google tu zatím není k dispozici',
+      'google-not-registered': 'Google tuto aplikaci nerozpoznal: její podpisový klíč není zaregistrován v Google Cloud',
+      'google-network': 'Nelze se spojit s Googlem. Zkontrolujte připojení k internetu.',
       'google-script': 'Nepodařilo se načíst přihlášení Google. Zkontrolujte připojení k internetu.',
       'google-popup-closed': 'Okno přihlášení Google bylo zavřeno',
       'google-popup-blocked': 'Prohlížeč zablokoval okno přihlášení Google. Povolte pro tento web vyskakovací okna.',

@@ -67,12 +67,13 @@ export const lv: Messages = {
     google: {
       title: 'Google Drive',
       text: 'Grāmatas un lasīšanas vieta tiek glabātas lietotnes slēptajā mapē jūsu Google Drive. Darbojas datorā un Android ierīcēs: piesakieties vienā un tajā pašā Google kontā.',
-      unavailable: 'Vēl nav iestatīts: nepieciešams Google Client ID. Kā to iegūt, aprakstīts failā .env.example.',
+      unavailable: 'Pieteikšanās ar Google šeit vēl nav pieejama.',
     },
     folder: {
       title: 'Mape datorā',
       text: 'Lietotne raksta mapē, kuru cita programma (Dropbox, OneDrive, Google Drive datoram, Syncthing) sinhronizē ar tālruni. Tālrunī tad izvēlieties to pašu pakalpojumu, ja tas šeit ir pieejams.',
       unavailable: 'Šī pārlūkprogramma nedod piekļuvi mapēm. Der Chrome un Edge datorā.',
+      unavailableApp: 'Android lietotnē šis veids vēl nav pieejams.',
     },
     googleShort: 'Google Drive',
     folderShort: 'Mape',
@@ -94,7 +95,9 @@ export const lv: Messages = {
     },
     today: (time) => `šodien plkst. ${time}`,
     errors: {
-      'google-not-configured': 'Google Drive nav iestatīts: trūkst VITE_GOOGLE_CLIENT_ID',
+      'google-not-configured': 'Pieteikšanās ar Google šeit vēl nav pieejama',
+      'google-not-registered': 'Google neatpazina šo lietotni: tās parakstīšanas atslēga nav reģistrēta Google Cloud',
+      'google-network': 'Nevar sazināties ar Google. Pārbaudiet interneta savienojumu.',
       'google-script': 'Neizdevās ielādēt Google pieteikšanos. Pārbaudiet interneta savienojumu.',
       'google-popup-closed': 'Google pieteikšanās logs tika aizvērts',
       'google-popup-blocked': 'Pārlūkprogramma bloķēja Google pieteikšanās logu. Atļaujiet uznirstošos logus šai vietnei.',

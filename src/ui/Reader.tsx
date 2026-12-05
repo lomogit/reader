@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { LinkDetail, RelocateDetail, TocItem, View } from 'foliate-js/view.js';
 import { makeBook } from 'foliate-js/view.js';
+import { useBackButton } from '../backButton';
 import { deviceId, getBookFile, getPosition, listBooks, savePosition } from '../core/library';
 import { findLinkTarget, looksLikeNoteReference, noteText } from '../core/links';
 import { bookPage, loadPageCounts, savePageCounts, type BookPage, type PageCounts } from '../core/pages';
@@ -71,6 +72,15 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
   };
   const goBackRef = useRef(goBack);
   goBackRef.current = goBack;
+
+  // The phone's Back button: first whatever is open over the text, then the place before a jump, then the library.
+  useBackButton(() => {
+    if (note) setNote(null);
+    else if (panel) setPanel(null);
+    else if (returnTo) goBack();
+    else onClose();
+    return true;
+  });
 
   /** A link in the text: a note opens over the text, a broken link says so, any other goes there. */
   const followLink = async ({ a, href }: LinkDetail) => {

@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { useEffect, useRef } from 'react';
 import { formatTime, useI18n, type Messages } from '../i18n';
 import {
@@ -44,7 +45,7 @@ export function SyncDialog({ onClose }: { onClose: () => void }) {
       title: t.sync.folder.title,
       description: t.sync.folder.text,
       available: folder.isAvailable(),
-      unavailable: t.sync.folder.unavailable,
+      unavailable: Capacitor.isNativePlatform() ? t.sync.folder.unavailableApp : t.sync.folder.unavailable,
     },
   ];
 

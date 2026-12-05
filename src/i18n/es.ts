@@ -67,12 +67,13 @@ export const es: Messages = {
     google: {
       title: 'Google Drive',
       text: 'Los libros y las posiciones de lectura se guardan en la carpeta oculta de la aplicación en tu Google Drive. Funciona en ordenador y en Android: inicia sesión con la misma cuenta de Google.',
-      unavailable: 'Aún no está configurado: hace falta un Client ID de Google. En el archivo .env.example se explica cómo obtenerlo.',
+      unavailable: 'El inicio de sesión con Google aún no está disponible aquí.',
     },
     folder: {
       title: 'Carpeta en el ordenador',
       text: 'La aplicación escribe en una carpeta que otro programa (Dropbox, OneDrive, Google Drive para ordenador, Syncthing) sincroniza con el móvil. En el móvil, elige entonces el mismo servicio si está disponible aquí.',
       unavailable: 'Este navegador no permite acceder a carpetas. Chrome y Edge en ordenador sí lo permiten.',
+      unavailableApp: 'Este método aún no está disponible en la app para Android.',
     },
     googleShort: 'Google Drive',
     folderShort: 'Carpeta',
@@ -94,7 +95,9 @@ export const es: Messages = {
     },
     today: (time) => `hoy a las ${time}`,
     errors: {
-      'google-not-configured': 'Google Drive no está configurado: falta VITE_GOOGLE_CLIENT_ID',
+      'google-not-configured': 'El inicio de sesión con Google aún no está disponible aquí',
+      'google-not-registered': 'Google no ha reconocido esta app: su clave de firma no está registrada en Google Cloud',
+      'google-network': 'No se puede conectar con Google. Comprueba tu conexión a internet.',
       'google-script': 'No se ha podido cargar el inicio de sesión de Google. Comprueba la conexión a internet.',
       'google-popup-closed': 'Se ha cerrado la ventana de inicio de sesión de Google',
       'google-popup-blocked': 'El navegador ha bloqueado la ventana de inicio de sesión de Google. Permite las ventanas emergentes en este sitio.',

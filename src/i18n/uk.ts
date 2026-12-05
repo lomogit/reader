@@ -69,12 +69,13 @@ export const uk = {
     google: {
       title: 'Google Диск',
       text: 'Книги й місце читання зберігаються в прихованій папці застосунку на вашому Google Диску. Працює на ПК і на Android: увійдіть в один і той самий обліковий запис Google.',
-      unavailable: 'Ще не налаштовано: потрібен Client ID від Google. Як його отримати, описано у файлі .env.example.',
+      unavailable: 'Вхід через Google тут поки недоступний.',
     },
     folder: {
       title: 'Папка на комп’ютері',
       text: 'Застосунок пише в папку, яку інша програма (Dropbox, OneDrive, Google Диск для ПК, Syncthing) синхронізує з телефоном. На телефоні тоді оберіть той самий сервіс, якщо він тут є.',
       unavailable: 'Цей браузер не дає доступу до папок. Підходять Chrome та Edge на комп’ютері.',
+      unavailableApp: 'У застосунку для Android цей спосіб поки недоступний.',
     },
     googleShort: 'Google Диск',
     folderShort: 'Папка',
@@ -96,7 +97,9 @@ export const uk = {
     },
     today: (time: string) => `сьогодні о ${time}`,
     errors: {
-      'google-not-configured': 'Google Диск не налаштовано: немає VITE_GOOGLE_CLIENT_ID',
+      'google-not-configured': 'Вхід через Google тут поки недоступний',
+      'google-not-registered': 'Google не впізнав цей застосунок: його ключ підпису не зареєстровано в Google Cloud',
+      'google-network': 'Немає з’єднання з Google. Перевірте інтернет.',
       'google-script': 'Не вдалося завантажити вхід Google. Перевірте з’єднання з інтернетом.',
       'google-popup-closed': 'Вікно входу Google закрито',
       'google-popup-blocked': 'Браузер заблокував вікно входу Google. Дозвольте спливні вікна для цього сайту.',

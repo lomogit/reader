@@ -20,7 +20,7 @@ import { AuthRequiredError, SyncError, type SyncErrorCode, type SyncProvider } f
  * for the screens, and the calls that run a sync. Screens read it with useSync().
  */
 
-export const googleDrive = new GoogleDriveProvider(import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() || undefined);
+export const googleDrive = new GoogleDriveProvider();
 export const folder = new FolderProvider();
 
 const PROVIDERS = { 'google-drive': googleDrive, folder } satisfies Record<string, SyncProvider>;

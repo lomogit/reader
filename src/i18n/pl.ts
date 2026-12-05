@@ -67,12 +67,13 @@ export const pl: Messages = {
     google: {
       title: 'Dysk Google',
       text: 'Książki i miejsce czytania są przechowywane w ukrytym folderze aplikacji na Twoim Dysku Google. Działa na komputerze i na Androidzie: zaloguj się na to samo konto Google.',
-      unavailable: 'Jeszcze nieskonfigurowane: potrzebny jest Client ID od Google. Jak go uzyskać, opisano w pliku .env.example.',
+      unavailable: 'Logowanie przez Google nie jest tu jeszcze dostępne.',
     },
     folder: {
       title: 'Folder na komputerze',
       text: 'Aplikacja zapisuje dane w folderze, który inny program (Dropbox, OneDrive, Dysk Google na komputer, Syncthing) synchronizuje z telefonem. Na telefonie wybierz wtedy tę samą usługę, jeśli jest tu dostępna.',
       unavailable: 'Ta przeglądarka nie daje dostępu do folderów. Działa to w Chrome i Edge na komputerze.',
+      unavailableApp: 'W aplikacji na Androida ten sposób nie jest jeszcze dostępny.',
     },
     googleShort: 'Dysk Google',
     folderShort: 'Folder',
@@ -94,7 +95,9 @@ export const pl: Messages = {
     },
     today: (time) => `dziś o ${time}`,
     errors: {
-      'google-not-configured': 'Dysk Google nie jest skonfigurowany: brak VITE_GOOGLE_CLIENT_ID',
+      'google-not-configured': 'Logowanie przez Google nie jest tu jeszcze dostępne',
+      'google-not-registered': 'Google nie rozpoznał tej aplikacji: jej klucz podpisu nie jest zarejestrowany w Google Cloud',
+      'google-network': 'Brak połączenia z Google. Sprawdź internet.',
       'google-script': 'Nie udało się załadować logowania Google. Sprawdź połączenie z internetem.',
       'google-popup-closed': 'Okno logowania Google zostało zamknięte',
       'google-popup-blocked': 'Przeglądarka zablokowała okno logowania Google. Zezwól na wyskakujące okna dla tej strony.',

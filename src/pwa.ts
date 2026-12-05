@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { useSyncExternalStore } from 'react';
 
 /**
@@ -50,7 +51,8 @@ export function initPwa(): void {
   window.addEventListener('appinstalled', () => update({ install: null }));
 
   // In development every file changes all the time: no service worker there.
-  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  // The Android app carries its files inside the APK and updates through a new APK.
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator) || Capacitor.isNativePlatform()) return;
   void registerServiceWorker();
 }
 
