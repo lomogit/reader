@@ -44,6 +44,15 @@ export const ro: Messages = {
     offer: 'Pe alt dispozitiv ați citit până la {percent} ({when}).',
     goThere: 'Mergeți acolo',
     stayHere: 'Rămâneți aici',
+    pageOf: (current: number, total: string) => `Pagina ${current} din ${total}`,
+    pagesEstimated: 'Totalul este aproximativ și devine mai precis pe măsură ce se deschid capitolele.',
+    returnBack: 'Înapoi',
+    returnHint: 'Înapoi la locul unde citeați',
+    dismiss: 'Ascundeți',
+    note: 'Notă',
+    goToNote: 'Mergeți la notă',
+    close: 'Închideți',
+    brokenLink: 'Acest link duce la un loc care nu există în carte.',
   },
 
   sync: {

@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import type { RelocateDetail, TocItem, View } from 'foliate-js/view.js';
+import type { LinkDetail, RelocateDetail, TocItem, View } from 'foliate-js/view.js';
 import 'foliate-js/view.js';
 import { deviceId, getBookFile, getPosition, listBooks, savePosition } from '../core/library';
+import { findLinkTarget, looksLikeNoteReference, noteText } from '../core/links';
+import { bookPage, loadPageCounts, savePageCounts, type BookPage, type PageCounts } from '../core/pages';
 import { shouldOfferRemote } from '../core/position';
 import { FONT_SIZE_MAX, FONT_SIZE_MIN, FONT_SIZE_STEP, bookCss } from '../core/settings';
 import type { Flow, ReaderSettings, ReadingPosition, Theme } from '../core/types';
-import { formatTime, splitAt, useI18n } from '../i18n';
+import { formatTime, t as messages, splitAt, useI18n } from '../i18n';
 import { fetchRemotePosition, pushRemotePosition } from '../sync/manager';
 
 const SAVE_DELAY = 800;
 /** Sending the position to sync waits for the reader to settle on a page. */
 const PUSH_DELAY = 5000;
+/** How long a short message (such as "this link leads nowhere") stays. */
+const NOTICE_TIME = 4000;
 
 const THEMES: Theme[] = ['auto', 'light', 'sepia', 'dark'];
 const FLOWS: Flow[] = ['paginated', 'scrolled'];
@@ -39,6 +43,60 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   /** A newer place from another device, offered instead of jumped to. */
   const [offer, setOffer] = useState<ReadingPosition | null>(null);
+  /** Page numbers, in paginated mode once the first page is laid out. */
+  const [page, setPage] = useState<BookPage | null>(null);
+  /** A note shown over the text, with the link to it. */
+  const [note, setNote] = useState<{ paragraphs: string[]; href: string } | null>(null);
+  /** Where the reader was before following a link or the contents: one click takes them back. */
+  const [returnTo, setReturnTo] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  /** Goes somewhere in the book, keeping the place being read to come back to. */
+  const jump = async (target: string) => {
+    const view = viewRef.current;
+    if (!view) return;
+    const from = view.lastLocation?.cfi;
+    setNote(null);
+    await view.goTo(target);
+    // After a second jump (a link inside a note's chapter), "back" still means the reading place.
+    if (from) setReturnTo((current) => current ?? from);
+  };
+
+  const goBack = () => {
+    const view = viewRef.current;
+    if (!view || !returnTo) return;
+    setReturnTo(null);
+    void view.goTo(returnTo);
+  };
+  const goBackRef = useRef(goBack);
+  goBackRef.current = goBack;
+
+  /** A link in the text: a note opens over the text, a broken link says so, any other goes there. */
+  const followLink = async ({ a, href }: LinkDetail) => {
+    const view = viewRef.current;
+    if (!view) return;
+    const target = await findLinkTarget(view.book, href);
+    if (target.kind === 'broken') {
+      setNotice(messages().reader.brokenLink);
+      return;
+    }
+    if (target.element && looksLikeNoteReference(a)) {
+      const paragraphs = noteText(target.element);
+      if (paragraphs) {
+        setNote({ paragraphs, href });
+        return;
+      }
+    }
+    await jump(href);
+  };
+  const followLinkRef = useRef(followLink);
+  followLinkRef.current = followLink;
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), NOTICE_TIME);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
   // Open the book once per id; everything inside is torn down on close.
   useEffect(() => {
@@ -53,6 +111,9 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let pushTimer: ReturnType<typeof setTimeout> | undefined;
     const me = deviceId();
+    /** Each section's length, for estimating the pages of chapters not yet laid out. */
+    let sizes: number[] = [];
+    let counts: PageCounts | null = null;
 
     const flush = () => {
       clearTimeout(timer);
@@ -84,9 +145,40 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
     const view = document.createElement('foliate-view') as View;
     view.className = 'reader__view';
 
+    /**
+     * The screens of the section on screen are counted exactly; the book's total follows from them.
+     * Paginated, foliate counts a blank screen on either side; scrolled, a page is a screen's height.
+     */
+    const updatePage = (detail: RelocateDetail) => {
+      const { flow, fontSize } = settingsRef.current;
+      const index = detail.section?.current;
+      const { page: rawPage = 0, pages: rawPages = 0 } = view.renderer;
+      const paginated = flow === 'paginated';
+      const screens = paginated ? rawPages - 2 : rawPages;
+      const box = host.current;
+      if (view.renderer.localName !== 'foliate-paginator' || index === undefined || screens < 1 || !box) {
+        setPage(null);
+        return;
+      }
+      const layout = `${flow}|${fontSize}|${box.clientWidth}x${box.clientHeight}`;
+      if (counts?.layout !== layout) counts = loadPageCounts(bookId, layout);
+      if (counts.screens[index] !== screens) {
+        counts.screens[index] = screens;
+        savePageCounts(bookId, counts);
+      }
+      const pageInSection = Math.min(screens, paginated ? rawPage : rawPage + 1);
+      setPage(bookPage(sizes, counts.screens, index, pageInSection));
+    };
+
     const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey) return;
       if (event.target instanceof HTMLInputElement) return;
+      if (event.key === 'Backspace' || (event.altKey && event.key === 'ArrowLeft')) {
+        event.preventDefault();
+        goBackRef.current();
+        return;
+      }
+      if (event.altKey) return;
       if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
         event.preventDefault();
         void view.goLeft();
@@ -95,14 +187,22 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
         void view.goRight();
       } else if (event.key === 'Escape') {
         setPanel(null);
+        setNote(null);
       }
     };
+
+    // foliate would follow every link itself, with no way back but the history it keeps.
+    view.addEventListener('link', (event) => {
+      event.preventDefault();
+      void followLinkRef.current((event as CustomEvent<LinkDetail>).detail);
+    });
 
     view.addEventListener('relocate', (event) => {
       const detail = (event as CustomEvent<RelocateDetail>).detail;
       const frac = Number.isFinite(detail.fraction) ? (detail.fraction as number) : 0;
       setFraction(frac);
       setChapter(detail.tocItem?.label ?? '');
+      updatePage(detail);
       if (!ready || reason === 'anchor' || detail.cfi === latest?.cfi) return;
       latest = { cfi: detail.cfi, fraction: frac, updatedAt: Date.now(), deviceId: me };
       pending = latest;
@@ -133,6 +233,9 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
         host.current?.append(view);
         await view.open(file);
         if (cancelled) return;
+        sizes = view.book.sections.map((section) =>
+          section.linear !== 'no' && (section.size ?? 0) > 0 ? (section.size ?? 0) : 0,
+        );
         // The view drops the reason when it re-emits the event; a capturing listener on the
         // renderer runs before the view's own, so `reason` is current when 'relocate' reaches us.
         view.renderer.addEventListener(
@@ -186,8 +289,9 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
 
   const goTo = (href: string) => {
     setPanel(null);
-    void viewRef.current?.goTo(href);
+    void jump(href);
   };
+  const totalPages = page ? `${page.estimated ? '~' : ''}${page.total}` : '';
 
   return (
     <div className="reader">
@@ -245,6 +349,45 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
               </button>
             </span>
           </div>
+        )}
+
+        {returnTo && (
+          <div className="return">
+            <button className="button" onClick={goBack} title={t.reader.returnHint}>
+              ↩ {t.reader.returnBack}
+            </button>
+            <button className="icon-button" onClick={() => setReturnTo(null)} title={t.reader.dismiss} aria-label={t.reader.dismiss}>
+              ×
+            </button>
+          </div>
+        )}
+
+        {notice && (
+          <div className="toast" role="status">
+            {notice}
+          </div>
+        )}
+
+        {note && (
+          <>
+            <div className="scrim" onClick={() => setNote(null)} />
+            <div className="note" role="dialog" aria-label={t.reader.note}>
+              <h2>{t.reader.note}</h2>
+              <div className="note__text">
+                {note.paragraphs.map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
+              </div>
+              <div className="note__actions">
+                <button className="button" onClick={() => void jump(note.href)}>
+                  {t.reader.goToNote}
+                </button>
+                <button className="button button--primary" onClick={() => setNote(null)} autoFocus>
+                  {t.reader.close}
+                </button>
+              </div>
+            </div>
+          </>
         )}
 
         {status === 'loading' && <div className="reader__status">{t.reader.loading}</div>}
@@ -333,6 +476,15 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
           aria-label={t.reader.position}
           disabled={status !== 'ready'}
         />
+        {page && (
+          <span
+            className="reader__pages"
+            title={page.estimated ? `${t.reader.pageOf(page.current, totalPages)}. ${t.reader.pagesEstimated}` : undefined}
+            aria-label={t.reader.pageOf(page.current, totalPages)}
+          >
+            {page.current} / {totalPages}
+          </span>
+        )}
         <span className="reader__percent">{Math.round(fraction * 100)}%</span>
       </footer>
     </div>

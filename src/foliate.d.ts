@@ -10,6 +10,9 @@ declare module 'foliate-js/view.js' {
   }
 
   export interface Section {
+    /** Length in bytes; with `linear` 'no' the section is outside the reading order. */
+    size?: number;
+    linear?: string;
     /** The section as a document of its own; EPUB, FB2 and MOBI have it, comics do not. */
     createDocument?: () => Promise<Document> | Document;
     /** EPUB: a link inside the section as a path inside the book. */
@@ -33,11 +36,17 @@ declare module 'foliate-js/view.js' {
     dir?: string;
     sections: Section[];
     getCover?: () => Promise<Blob | null> | Blob | null;
-    /** The section a link points to. */
-    resolveHref?: (href: string) => { index: number } | null;
+    /** The section a link points to, and how to find the named place in it. */
+    resolveHref?: (href: string) => ResolvedHref | null | Promise<ResolvedHref | null>;
     /** EPUB: a file inside the book, by its path. */
     loadBlob?: (path: string) => Promise<Blob | null | undefined>;
     resources?: { getItemByHref?: (href: string) => { mediaType?: string } | undefined };
+  }
+
+  export interface ResolvedHref {
+    index: number;
+    /** The named place in the section's document: an element, or 0 for its start. */
+    anchor?: (doc: Document) => Element | Range | number | null | undefined;
   }
 
   export interface RelocateDetail {
@@ -45,15 +54,28 @@ declare module 'foliate-js/view.js' {
     fraction?: number;
     cfi: string;
     tocItem?: TocItem | null;
+    /** The section on screen. */
+    section?: { current: number; total: number };
+  }
+
+  /** A link inside the book was clicked; cancel the event to stop foliate following it. */
+  export interface LinkDetail {
+    a: HTMLAnchorElement;
+    href: string;
   }
 
   export interface Renderer extends HTMLElement {
     setStyles?: (css: string) => void;
+    /** Paginated mode: the screen within the section, 1-based. */
+    page?: number;
+    /** Paginated mode: the section's screens plus one blank on either side. */
+    pages?: number;
   }
 
   export class View extends HTMLElement {
     book: FoliateBook;
     renderer: Renderer;
+    lastLocation?: RelocateDetail;
     open(file: Blob | string): Promise<void>;
     init(options: { lastLocation?: string | null; showTextStart?: boolean }): Promise<void>;
     close(): void;

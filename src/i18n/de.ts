@@ -44,6 +44,15 @@ export const de: Messages = {
     offer: 'Auf einem anderen Gerät hast du bis {percent} gelesen ({when}).',
     goThere: 'Dorthin springen',
     stayHere: 'Hier bleiben',
+    pageOf: (current: number, total: string) => `Seite ${current} von ${total}`,
+    pagesEstimated: 'Die Gesamtzahl ist ungefähr und wird genauer, sobald Kapitel geöffnet werden.',
+    returnBack: 'Zurück',
+    returnHint: 'Zurück zur Lesestelle',
+    dismiss: 'Ausblenden',
+    note: 'Anmerkung',
+    goToNote: 'Zur Anmerkung',
+    close: 'Schließen',
+    brokenLink: 'Dieser Link führt an eine Stelle, die es im Buch nicht gibt.',
   },
 
   sync: {

@@ -44,6 +44,15 @@ export const sk: Messages = {
     offer: 'Na inom zariadení máte prečítané {percent} ({when}).',
     goThere: 'Prejsť tam',
     stayHere: 'Zostať tu',
+    pageOf: (current: number, total: string) => `Strana ${current} z ${total}`,
+    pagesEstimated: 'Celkový počet strán je približný a spresňuje sa pri otváraní kapitol.',
+    returnBack: 'Späť',
+    returnHint: 'Späť na miesto, kde ste čítali',
+    dismiss: 'Skryť',
+    note: 'Poznámka',
+    goToNote: 'Prejsť na poznámku',
+    close: 'Zavrieť',
+    brokenLink: 'Tento odkaz vedie na miesto, ktoré v knihe nie je.',
   },
 
   sync: {

@@ -44,6 +44,15 @@ export const nl: Messages = {
     offer: 'Op een ander apparaat heb je tot {percent} gelezen ({when}).',
     goThere: 'Daarheen gaan',
     stayHere: 'Hier blijven',
+    pageOf: (current: number, total: string) => `Pagina ${current} van ${total}`,
+    pagesEstimated: 'Het totaal is bij benadering en wordt nauwkeuriger naarmate hoofdstukken worden geopend.',
+    returnBack: 'Terug',
+    returnHint: 'Terug naar waar je aan het lezen was',
+    dismiss: 'Verbergen',
+    note: 'Noot',
+    goToNote: 'Naar de noot',
+    close: 'Sluiten',
+    brokenLink: 'Deze link leidt naar een plek die niet in het boek staat.',
   },
 
   sync: {

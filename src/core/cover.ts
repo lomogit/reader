@@ -56,7 +56,7 @@ export async function coverOf(book: FoliateBook, measure: Measure = measureImage
 async function coverFromPages(book: FoliateBook, measure: Measure): Promise<Blob | null> {
   // The page the book itself marks as the cover goes first, then the first few pages.
   const marked = book.landmarks?.find((landmark) => landmark.type?.includes('cover') && landmark.href);
-  const markedIndex = marked?.href ? (book.resolveHref?.(marked.href)?.index ?? -1) : -1;
+  const markedIndex = marked?.href ? ((await book.resolveHref?.(marked.href))?.index ?? -1) : -1;
   const candidates = [markedIndex, ...Array.from({ length: PAGES_TO_SEARCH }, (_, i) => i)].filter(
     (index, i, all) => index >= 0 && index < book.sections.length && all.indexOf(index) === i,
   );

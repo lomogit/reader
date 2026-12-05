@@ -44,6 +44,15 @@ export const nb: Messages = {
     offer: 'På en annen enhet har du lest til {percent} ({when}).',
     goThere: 'Gå dit',
     stayHere: 'Bli her',
+    pageOf: (current: number, total: string) => `Side ${current} av ${total}`,
+    pagesEstimated: 'Totalen er omtrentlig og blir mer nøyaktig etter hvert som kapitlene åpnes.',
+    returnBack: 'Tilbake',
+    returnHint: 'Tilbake til der du leste',
+    dismiss: 'Skjul',
+    note: 'Note',
+    goToNote: 'Gå til noten',
+    close: 'Lukk',
+    brokenLink: 'Denne lenken fører til et sted som ikke finnes i boka.',
   },
 
   sync: {

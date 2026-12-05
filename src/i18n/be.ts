@@ -44,6 +44,15 @@ export const be: Messages = {
     offer: 'На іншай прыладзе вы дачыталі да {percent} ({when}).',
     goThere: 'Перайсці туды',
     stayHere: 'Застацца тут',
+    pageOf: (current: number, total: string) => `Старонка ${current} з ${total}`,
+    pagesEstimated: 'Агульная колькасць старонак прыблізная і ўдакладняецца, калі адкрываюцца раздзелы.',
+    returnBack: 'Вярнуцца',
+    returnHint: 'Вярнуцца туды, дзе вы чыталі',
+    dismiss: 'Схаваць',
+    note: 'Заўвага',
+    goToNote: 'Перайсці да заўвагі',
+    close: 'Закрыць',
+    brokenLink: 'Гэтая спасылка вядзе ў месца, якога ў кнізе няма.',
   },
 
   sync: {
