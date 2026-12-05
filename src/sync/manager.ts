@@ -174,6 +174,22 @@ export async function disconnect(): Promise<void> {
   await provider?.disconnect();
 }
 
+/**
+ * Whether the provider can be used now. Access that ran out while the app was in
+ * the background is renewed without asking where that is possible (the Android
+ * app); otherwise the user has to confirm again.
+ */
+async function ready(provider: SyncProvider): Promise<boolean> {
+  if (provider.isConnected()) return true;
+  try {
+    if ((await provider.restore()) !== 'connected') return false;
+  } catch {
+    return false;
+  }
+  if (snapshot.status === 'needs-auth') update({ status: 'idle', error: undefined });
+  return true;
+}
+
 let running: Promise<void> | null = null;
 
 /** Runs a full sync now; a call while one is running waits for it instead. */
@@ -181,11 +197,17 @@ export function syncNow(): Promise<void> {
   if (running) return running;
   const provider = current();
   if (!provider) return Promise.resolve();
-  if (!provider.isConnected()) {
-    if (snapshot.status !== 'connecting') update({ status: 'needs-auth' });
-    return Promise.resolve();
-  }
   running = (async () => {
+    const usable = await ready(provider);
+    if (current() !== provider) {
+      running = null; // Sync was switched off or moved elsewhere meanwhile.
+      return;
+    }
+    if (!usable) {
+      if (snapshot.status !== 'connecting') update({ status: 'needs-auth' });
+      running = null;
+      return;
+    }
     update({ status: 'syncing', error: undefined });
     const state = loadState();
     try {
@@ -209,7 +231,7 @@ export function syncNow(): Promise<void> {
 /** The position of a book saved by any device, or undefined if sync is off or it cannot be reached. */
 export async function fetchRemotePosition(bookId: string): Promise<ReadingPosition | undefined> {
   const provider = current();
-  if (!provider?.isConnected()) return undefined;
+  if (!provider || !(await ready(provider))) return undefined;
   try {
     return await readRemotePosition(provider, bookId);
   } catch (error) {
@@ -222,7 +244,7 @@ export async function fetchRemotePosition(bookId: string): Promise<ReadingPositi
 /** Sends this device's position of a book, so the other device can continue from it. */
 export async function pushRemotePosition(bookId: string, position: ReadingPosition): Promise<void> {
   const provider = current();
-  if (!provider?.isConnected()) return;
+  if (!provider || !(await ready(provider))) return;
   try {
     await writeRemotePosition(provider, bookId, position);
   } catch (error) {
