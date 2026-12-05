@@ -24,12 +24,31 @@ export interface BookRecord {
   cover?: Blob;
 }
 
-export type Theme = 'auto' | 'light' | 'sepia' | 'dark';
+export type Theme = 'auto' | 'light' | 'sepia' | 'green' | 'dark' | 'black' | 'custom';
 export type Flow = 'paginated' | 'scrolled';
+/** 'book' keeps the book's own; a user font is 'user:' and its id. */
+export type FontFamily = 'book' | 'serif' | 'sans' | `user:${string}`;
+export type TextAlign = 'book' | 'start' | 'justify';
+export type Paragraphs = 'book' | 'indent' | 'spaced';
 
 export interface ReaderSettings {
   /** Percent of the book's own font size. */
   fontSize: number;
+  fontFamily: FontFamily;
+  /** Multiple of the font size. */
+  lineHeight: number;
+  textAlign: TextAlign;
+  hyphens: boolean;
+  paragraphs: Paragraphs;
+  /** Space on either side of the text, percent of the window's width. */
+  sideMargin: number;
+  /** Space above and below the text, in CSS pixels. */
+  edgeMargin: number;
+  /** Pages side by side on a wide screen. */
+  columns: 1 | 2;
   theme: Theme;
+  /** Colours of the 'custom' theme. */
+  background: string;
+  color: string;
   flow: Flow;
 }

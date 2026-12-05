@@ -21,6 +21,45 @@
   --accent: #8a5a2b;
 }
 
+:root[data-theme='green'] {
+  --bg: #d8e8d0;
+  --surface: #e4f0de;
+  --text: #233021;
+  --muted: #586b54;
+  --line: #bdd0b4;
+  --accent: #36693f;
+}
+
+/* Custom colours: --custom-bg and --custom-text come from the settings. */
+:root[data-theme='custom'] {
+  --bg: var(--custom-bg);
+  --surface: color-mix(in srgb, var(--custom-bg) 92%, var(--custom-text));
+  --text: var(--custom-text);
+  --muted: color-mix(in srgb, var(--custom-text) 65%, var(--custom-bg));
+  --line: color-mix(in srgb, var(--custom-text) 20%, var(--custom-bg));
+}
+
+:root[data-theme='custom'][data-scheme='dark'] {
+  --accent: #7fc4ae;
+  --accent-text: #0f1f1a;
+  --danger: #f2b8b5;
+  --shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+  color-scheme: dark;
+}
+
+:root[data-theme='black'] {
+  --bg: #000000;
+  --surface: #121212;
+  --text: #b9b5ae;
+  --muted: #7d7973;
+  --line: #2a2a2a;
+  --accent: #7fc4ae;
+  --accent-text: #0f1f1a;
+  --danger: #f2b8b5;
+  --shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
 :root[data-theme='dark'] {
   --bg: #161514;
   --surface: #211f1d;
@@ -490,6 +529,111 @@ button:disabled {
 .choice--dark {
   background: #161514;
   color: #d6d3cd;
+}
+
+.choice--green {
+  background: #d8e8d0;
+  color: #233021;
+}
+
+.choice--black {
+  background: #000000;
+  color: #b9b5ae;
+}
+
+.choice--custom {
+  background: var(--custom-bg);
+  color: var(--custom-text);
+}
+
+.choice--serif {
+  font-family: Georgia, 'Noto Serif', 'Droid Serif', 'Times New Roman', serif;
+}
+
+.choice--sans {
+  font-family: system-ui, Roboto, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+}
+
+.choice:disabled {
+  opacity: 0.6;
+}
+
+.panel__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.panel__colors {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.swatch {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--text) 30%, transparent);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.swatch.is-active {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The system's own picker, for any other colour: a rainbow ring. */
+.swatch--other {
+  appearance: none;
+  -webkit-appearance: none;
+  background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+}
+
+.swatch--other::-webkit-color-swatch-wrapper {
+  padding: 6px;
+}
+
+.swatch--other::-webkit-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}
+
+.swatch--other::-moz-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}
+
+.panel__row input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+.panel__hint {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.panel__error {
+  margin: 8px 0 0;
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.panel__reset {
+  margin-top: 28px;
+  width: 100%;
 }
 
 .toc,

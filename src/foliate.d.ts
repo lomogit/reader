@@ -83,6 +83,8 @@ declare module 'foliate-js/view.js' {
     close(): void;
     goTo(target: string | number): Promise<unknown>;
     goToFraction(fraction: number): Promise<void>;
+    /** A place in the book: section `index`, and a range in that section's document if given. */
+    getCFI(index: number, range?: Range): string;
     goLeft(): Promise<void>;
     goRight(): Promise<void>;
   }
