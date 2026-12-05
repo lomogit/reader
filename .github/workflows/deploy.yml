@@ -1,0 +1,51 @@
+# Публікація Читалки на GitHub Pages: кожен push у main збирає і викладає застосунок.
+#
+# Один раз у репозиторії на GitHub:
+#   Settings → Pages → Source: «GitHub Actions».
+#   Для Google Диска: Settings → Secrets and variables → Actions → Variables →
+#     New variable GOOGLE_CLIENT_ID (той самий Client ID, що в .env.local).
+#   А в Google Cloud додайте адресу https://<логін>.github.io до «Authorized JavaScript origins».
+name: Публікація
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build
+        env:
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
