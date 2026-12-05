@@ -3,6 +3,7 @@ import { loadSettings, storeSettings } from '../core/settings';
 import type { ReaderSettings } from '../core/types';
 import { useI18n } from '../i18n';
 import { usePwa } from '../pwa';
+import { setStatusBarTheme } from '../statusBar';
 import { Library } from './Library';
 import { Reader } from './Reader';
 
@@ -21,6 +22,7 @@ export function App() {
   // The app's own colours follow the reading theme, so the page around the book matches it.
   useEffect(() => {
     document.documentElement.dataset.theme = settings.theme;
+    setStatusBarTheme(settings.theme);
   }, [settings.theme]);
 
   const { applyUpdate } = usePwa();

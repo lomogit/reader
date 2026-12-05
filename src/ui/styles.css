@@ -380,7 +380,7 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+  padding: 8px 16px calc(8px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
   border-top: 1px solid var(--line);
 }
 
@@ -595,7 +595,7 @@ button:disabled {
 
 .dialog {
   width: min(520px, calc(100vw - 32px));
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100dvh - 32px - var(--safe-area-inset-top, env(safe-area-inset-top)) - var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
   overflow-y: auto;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -810,7 +810,7 @@ button:disabled {
 .update {
   position: fixed;
   left: 50%;
-  bottom: calc(72px + env(safe-area-inset-bottom));
+  bottom: calc(72px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
   transform: translateX(-50%);
   z-index: 10;
   width: max-content;
@@ -827,15 +827,24 @@ button:disabled {
   font-size: 14px;
 }
 
-/* An installed app has no browser bar above it: keep clear of the status bar and notch. */
-@media (display-mode: standalone) {
-  .library {
-    padding-top: calc(24px + env(safe-area-inset-top));
-  }
+/*
+ * The installed app and the Android app draw under the status bar, the camera cutout and the
+ * gesture bar: keep clear of them. In an ordinary browser tab these insets are 0.
+ */
+.library {
+  padding-top: calc(24px + var(--safe-area-inset-top, env(safe-area-inset-top)));
+  padding-right: calc(16px + var(--safe-area-inset-right, env(safe-area-inset-right)));
+  padding-bottom: calc(48px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
+  padding-left: calc(16px + var(--safe-area-inset-left, env(safe-area-inset-left)));
+}
 
-  .reader__bar {
-    padding-top: calc(4px + env(safe-area-inset-top));
-  }
+.reader {
+  padding-right: var(--safe-area-inset-right, env(safe-area-inset-right));
+  padding-left: var(--safe-area-inset-left, env(safe-area-inset-left));
+}
+
+.reader__bar {
+  padding-top: calc(4px + var(--safe-area-inset-top, env(safe-area-inset-top)));
 }
 
 /* ---------- Мова ---------- */
