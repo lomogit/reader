@@ -23,10 +23,16 @@ const NOTICE_TIME = 4000;
 
 type Panel = 'toc' | 'settings' | null;
 
+/** Taps on these do what they do, not turn the page. */
+/** A touch that moved less than this many pixels is a tap, not a swipe. */
+const TAP_SLOP = 10;
+const TAP_IGNORES = 'a[href], button, input, select, textarea, label, summary, audio, video';
+
 /** Lays the book out by the settings; an attribute set even to its old value lays it out again. */
 function applySettings(view: View, settings: ReaderSettings, userFontUrl: string | undefined): void {
   for (const [name, value] of Object.entries(rendererAttributes(settings))) {
-    if (view.renderer.getAttribute(name) !== value) view.renderer.setAttribute(name, value);
+    if (value === null) view.renderer.removeAttribute(name);
+    else if (view.renderer.getAttribute(name) !== value) view.renderer.setAttribute(name, value);
   }
   view.renderer.setStyles?.(bookCss(settings, userFontUrl));
 }
@@ -61,6 +67,8 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
   const [page, setPage] = useState<BookPage | null>(null);
   /** A note shown over the text, with the link to it. */
   const [note, setNote] = useState<{ paragraphs: string[]; href: string } | null>(null);
+  const noteRef = useRef(note);
+  noteRef.current = note;
   /** Where the reader was before following a link or the contents: one click takes them back. */
   const [returnTo, setReturnTo] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -225,6 +233,46 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
       }
     };
 
+    /**
+     * After a touch ends, foliate slides the page back into place; after a tap that
+     * slide would undo the page turn the tap makes. So a tap (a touch that did not
+     * move) does not reach foliate, and only the click that follows it turns the page.
+     */
+    let touchStart: { x: number; y: number } | null = null;
+    const onTouchStart = (event: TouchEvent) => {
+      const touch = event.changedTouches[0];
+      touchStart = touch ? { x: touch.screenX, y: touch.screenY } : null;
+    };
+    const onTouchEnd = (event: TouchEvent) => {
+      const { tapToTurn, flow } = settingsRef.current;
+      const touch = event.changedTouches[0];
+      if (!tapToTurn || flow !== 'paginated' || !touchStart || !touch || event.touches.length > 0) return;
+      if (Math.hypot(touch.screenX - touchStart.x, touch.screenY - touchStart.y) < TAP_SLOP) {
+        event.stopImmediatePropagation();
+      }
+    };
+
+    /** A tap on the text: nearer the left edge turns back, nearer the right one forward. */
+    const onTap = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      const { tapToTurn, flow } = settingsRef.current;
+      if (!tapToTurn || flow !== 'paginated') return;
+      const target = event.target as Element | null;
+      if (target?.closest?.(TAP_IGNORES)) return;
+      const doc = target?.ownerDocument;
+      // Selecting text, or a tap that closes the note box, is not turning a page.
+      if (doc?.getSelection()?.isCollapsed === false) return;
+      if (noteRef.current) {
+        setNote(null);
+        return;
+      }
+      const frame = doc?.defaultView?.frameElement;
+      const box = host.current?.getBoundingClientRect();
+      if (!frame || !box) return;
+      const x = frame.getBoundingClientRect().left + event.clientX;
+      void (x < box.left + box.width / 2 ? view.goLeft() : view.goRight());
+    };
+
     // foliate would follow every link itself, with no way back but the history it keeps.
     view.addEventListener('link', (event) => {
       event.preventDefault();
@@ -251,6 +299,10 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
     view.addEventListener('load', (event) => {
       const { doc } = (event as CustomEvent<{ doc: Document }>).detail;
       doc.addEventListener('keydown', onKey);
+      doc.addEventListener('click', onTap);
+      // Capturing on the document runs before foliate's own listeners there.
+      doc.addEventListener('touchstart', onTouchStart, { capture: true, passive: true });
+      doc.addEventListener('touchend', onTouchEnd, { capture: true });
       markBrokenParagraphs(doc);
     });
     document.addEventListener('keydown', onKey);

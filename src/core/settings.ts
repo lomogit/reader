@@ -17,6 +17,8 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   background: '#f6f1e7',
   color: '#2b2a28',
   flow: 'paginated',
+  tapToTurn: true,
+  animated: true,
 };
 
 export const FONT_SIZE_MIN = 70;
@@ -74,6 +76,8 @@ export function normalizeSettings(stored: unknown): ReaderSettings {
     background: typeof s.background === 'string' && HEX.test(s.background) ? s.background : d.background,
     color: typeof s.color === 'string' && HEX.test(s.color) ? s.color : d.color,
     flow: oneOf(FLOWS, s.flow, d.flow),
+    tapToTurn: typeof s.tapToTurn === 'boolean' ? s.tapToTurn : d.tapToTurn,
+    animated: typeof s.animated === 'boolean' ? s.animated : d.animated,
   };
 }
 
@@ -98,10 +102,11 @@ export function layoutKey(settings: ReaderSettings): string {
   );
 }
 
-/** The renderer's own layout attributes. */
-export function rendererAttributes(settings: ReaderSettings): Record<string, string> {
+/** The renderer's own attributes; null means the attribute is removed. */
+export function rendererAttributes(settings: ReaderSettings): Record<string, string | null> {
   return {
     flow: settings.flow,
+    animated: settings.animated ? '' : null,
     gap: `${settings.sideMargin}%`,
     margin: `${settings.edgeMargin}px`,
     'max-column-count': String(settings.columns),
