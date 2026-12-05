@@ -346,6 +346,27 @@ export function SettingsPanel({ settings, onChange }: Props) {
             </button>
           ))}
         </div>
+        {settings.flow === 'paginated' && (
+          <>
+            <label className="panel__row">
+              <span>{r.tapToTurn}</span>
+              <input
+                type="checkbox"
+                checked={settings.tapToTurn}
+                onChange={(event) => onChange({ tapToTurn: event.target.checked })}
+              />
+            </label>
+            <p className="panel__hint">{r.tapToTurnHint}</p>
+          </>
+        )}
+        <label className="panel__row">
+          <span>{r.animated}</span>
+          <input
+            type="checkbox"
+            checked={settings.animated}
+            onChange={(event) => onChange({ animated: event.target.checked })}
+          />
+        </label>
       </section>
 
       {settings.flow === 'paginated' && (

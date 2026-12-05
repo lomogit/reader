@@ -51,4 +51,8 @@ export interface ReaderSettings {
   background: string;
   color: string;
   flow: Flow;
+  /** In pages mode, a tap nearer the left edge turns back, nearer the right one forward. */
+  tapToTurn: boolean;
+  /** Pages slide instead of jumping. */
+  animated: boolean;
 }

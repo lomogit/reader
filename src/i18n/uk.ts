@@ -39,6 +39,9 @@ export const uk = {
     themes: { auto: 'Як у системі', light: 'Світла', sepia: 'Сепія', green: 'Зелена', dark: 'Темна', black: 'Чорна', custom: 'Свої кольори' },
     flow: 'Режим читання',
     flows: { paginated: 'Сторінки', scrolled: 'Прокрутка' },
+    tapToTurn: 'Гортати дотиком',
+    tapToTurnHint: 'Дотик ближче до лівого краю — назад, до правого — уперед.',
+    animated: 'Плавне гортання',
     position: 'Позиція в книзі',
     untitled: 'Без назви',
     /** {percent} is shown in bold. */

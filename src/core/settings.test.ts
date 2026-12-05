@@ -108,6 +108,7 @@ describe('layout', () => {
   it('passes the margins and columns to the renderer', () => {
     expect(rendererAttributes({ ...DEFAULT_SETTINGS, sideMargin: 3, edgeMargin: 16, columns: 1 })).toEqual({
       flow: 'paginated',
+      animated: '',
       gap: '3%',
       margin: '16px',
       'max-column-count': '1',
