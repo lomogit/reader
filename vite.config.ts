@@ -24,14 +24,15 @@ function serviceWorker(): Plugin {
       const files = [...new Set([...Object.keys(bundle), ...publicFiles])]
         .filter((file) => !file.endsWith('.map') && file !== 'sw.js')
         .sort();
-      const hash = createHash('sha256');
+      const template = readFileSync(new URL('./src/service-worker.js', import.meta.url), 'utf8');
+      // The worker's own code counts too: a change to it alone is a new version with its own cache.
+      const hash = createHash('sha256').update(template);
       for (const file of files) {
         const chunk = bundle[file];
         if (chunk?.type === 'chunk') hash.update(chunk.code);
         else if (chunk?.type === 'asset') hash.update(chunk.source);
         else hash.update(readFileSync(new URL(`./public/${file}`, import.meta.url)));
       }
-      const template = readFileSync(new URL('./src/service-worker.js', import.meta.url), 'utf8');
       const source = template
         .replace('__VERSION__', JSON.stringify(`${version}-${hash.digest('hex').slice(0, 12)}`))
         .replace('__PRECACHE__', JSON.stringify(files));

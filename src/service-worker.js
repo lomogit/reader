@@ -9,10 +9,41 @@ const CACHE = `reader-app-${VERSION}`;
 /** Books shared to the app from another Android app wait here until the page picks them up. */
 const SHARED = 'reader-shared';
 
+const INDEX = 'index.html';
+
 const scoped = (path) => new URL(path, self.registration.scope).href;
 
+/** Set when the version in use cannot open: this one then takes over at once and reloads its pages. */
+let replacingBroken = false;
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE.map(scoped))));
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        // 'reload' goes past the browser's HTTP cache, which may still hold the previous
+        // build's index.html: cached beside this build's files, it would ask for files that are gone.
+        await Promise.all(
+          PRECACHE.map(async (path) => {
+            const response = await fetch(new Request(scoped(path), { cache: 'reload' }));
+            if (!response.ok) throw new Error(`${path}: ${response.status}`);
+            await cache.put(scoped(path), response);
+          }),
+        );
+        // The server itself may still hand out the old page for a few minutes after a deploy.
+        const missing = await missingFiles(cache);
+        if (missing.length) throw new Error(`index.html is from another build, it asks for ${missing.join(', ')}`);
+      } catch (error) {
+        // Not installed; the browser tries again on its next look for updates.
+        await caches.delete(CACHE);
+        throw error;
+      }
+      if (await inUseIsBroken()) {
+        replacingBroken = true;
+        await self.skipWaiting();
+      }
+    })(),
+  );
 });
 
 self.addEventListener('activate', (event) => {
@@ -22,9 +53,35 @@ self.addEventListener('activate', (event) => {
         if (key.startsWith('reader-app-') && key !== CACHE) await caches.delete(key);
       }
       await self.clients.claim();
+      if (replacingBroken) {
+        for (const client of await self.clients.matchAll({ type: 'window' })) {
+          client.navigate(client.url).catch(() => {});
+        }
+      }
     })(),
   );
 });
+
+/** The app's own files that the cached index.html asks for but the cache does not have. */
+async function missingFiles(cache) {
+  const page = await cache.match(scoped(INDEX), { ignoreVary: true });
+  if (!page) return [INDEX];
+  const html = await page.text();
+  const missing = [];
+  for (const [, path] of html.matchAll(/(?:src|href)="\.\/([^"#?]+)"/g)) {
+    if (!(await cache.match(scoped(path), { ignoreVary: true }))) missing.push(path);
+  }
+  return missing;
+}
+
+/** True when an earlier version is installed and its page asks for files it does not have. */
+async function inUseIsBroken() {
+  for (const key of await caches.keys()) {
+    if (!key.startsWith('reader-app-') || key === CACHE) continue;
+    if ((await missingFiles(await caches.open(key))).length) return true;
+  }
+  return false;
+}
 
 // The page asks for the new version to take over once the user agrees.
 self.addEventListener('message', (event) => {
