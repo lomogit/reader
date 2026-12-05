@@ -1,6 +1,7 @@
 import { createStore, del, entries, get, set, values } from 'idb-keyval';
 import { makeBook } from 'foliate-js/view.js';
 import { bookIdOf } from './bookId';
+import { coverOf, isImage } from './cover';
 import { authorOf, titleOf } from './metadata';
 import type { BookRecord, ReadingPosition } from './types';
 
@@ -13,6 +14,9 @@ const positions = createStore('reader-positions', 'positions');
 const tombstones = createStore('reader-deleted', 'deleted');
 
 const DEVICE_KEY = 'reader.deviceId';
+/** Bumped when covers are found in a new way, so books added before get theirs too. */
+const COVERS_KEY = 'reader.coversChecked';
+const COVERS_VERSION = '1';
 
 /** A random id for this installation, made once. */
 export function deviceId(): string {
@@ -48,7 +52,7 @@ export async function addBook(file: File): Promise<BookRecord> {
   await del(id, tombstones);
 
   const book = await makeBook(file);
-  const cover = (await book.getCover?.()) ?? undefined;
+  const cover = await coverOf(book);
   const record: BookRecord = {
     id,
     title: titleOf(book, file.name),
@@ -94,4 +98,39 @@ export function getPosition(id: string): Promise<ReadingPosition | undefined> {
 
 export function savePosition(id: string, position: ReadingPosition): Promise<void> {
   return set(id, position, positions);
+}
+
+let coversRefresh: Promise<boolean> | undefined;
+
+/**
+ * Looks again for the covers of books added before covers were also found on
+ * the cover page, once per way of finding them. Resolves true when a card changed.
+ */
+export function refreshCovers(): Promise<boolean> {
+  coversRefresh ??= (async () => {
+    if (localStorage.getItem(COVERS_KEY) === COVERS_VERSION) return false;
+    let changed = false;
+    for (const record of await listBooks()) {
+      if (isImage(record.cover)) continue;
+      const file = await getBookFile(record.id);
+      if (!file) continue;
+      let cover: Blob | null = null;
+      try {
+        cover = await coverOf(await makeBook(file));
+      } catch (error) {
+        console.warn('Book not read for its cover', record.fileName, error);
+      }
+      if (!cover && !record.cover) continue;
+      // Read again: the book may have been deleted meanwhile.
+      const current = await get<BookRecord>(record.id, records);
+      if (!current) continue;
+      const { cover: _old, ...rest } = current;
+      // A "cover" that was not a picture is dropped, so the card shows the letter instead.
+      await set(record.id, cover ? { ...rest, cover } : rest, records);
+      changed = true;
+    }
+    localStorage.setItem(COVERS_KEY, COVERS_VERSION);
+    return changed;
+  })();
+  return coversRefresh;
 }
