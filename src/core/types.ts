@@ -1,3 +1,5 @@
+import type { SpeechPause } from './speech';
+
 /**
  * Where the reader stopped in a book. This is the unit that gets synchronised:
  * the CFI points into the text itself, so it means the same place on a phone
@@ -55,4 +57,13 @@ export interface ReaderSettings {
   tapToTurn: boolean;
   /** Pages slide instead of jumping. */
   animated: boolean;
+  /** Reading aloud: the voice chosen for each language, by the language's base code ('uk'). */
+  speechVoices: Record<string, string>;
+  /** 1 is the voice's usual speed. */
+  speechRate: number;
+  /** 1 is the voice's usual pitch. */
+  speechPitch: number;
+  speechPause: SpeechPause;
+  /** Dialogue said a little higher than the narration. */
+  speechDialogue: boolean;
 }

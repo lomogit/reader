@@ -13,6 +13,8 @@ import { bookCss, layoutKey, rendererAttributes } from '../core/settings';
 import type { ReaderSettings, ReadingPosition } from '../core/types';
 import { formatTime, t as messages, splitAt, useI18n } from '../i18n';
 import { fetchRemotePosition, pushRemotePosition } from '../sync/manager';
+import { ReadAloud, type ReadAloudProblem, type ReadAloudState } from '../speech/readAloud';
+import { Icon } from './icons';
 import { SettingsPanel } from './SettingsPanel';
 
 const SAVE_DELAY = 800;
@@ -72,6 +74,15 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
   /** Where the reader was before following a link or the contents: one click takes them back. */
   const [returnTo, setReturnTo] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  /** Reading aloud, once the book is open. */
+  const readAloudRef = useRef<ReadAloud | null>(null);
+  const [speech, setSpeech] = useState<ReadAloudState>('stopped');
+  const [bookLang, setBookLang] = useState<string>();
+
+  /** After the reader goes somewhere, reading aloud goes on from there. */
+  const followed = (moved: Promise<unknown>) => {
+    void moved.then(() => readAloudRef.current?.followView());
+  };
 
   /** Goes somewhere in the book, keeping the place being read to come back to. */
   const jump = async (target: string) => {
@@ -80,6 +91,7 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
     const from = view.lastLocation?.cfi;
     setNote(null);
     await view.goTo(target);
+    readAloudRef.current?.followView();
     // After a second jump (a link inside a note's chapter), "back" still means the reading place.
     if (from) setReturnTo((current) => current ?? from);
   };
@@ -88,7 +100,7 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
     const view = viewRef.current;
     if (!view || !returnTo) return;
     setReturnTo(null);
-    void view.goTo(returnTo);
+    followed(view.goTo(returnTo));
   };
   const goBackRef = useRef(goBack);
   goBackRef.current = goBack;
@@ -341,6 +353,9 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
         await view.init({ lastLocation: position?.cfi ?? null, showTextStart: !position });
         if (cancelled) return;
         viewRef.current = view;
+        const language = view.book.metadata?.language;
+        setBookLang((Array.isArray(language) ? language[0] : language) || view.renderer.getContents()[0]?.doc.documentElement.lang || undefined);
+        readAloudRef.current = new ReadAloud(view, () => settingsRef.current, setSpeech, (problem) => setNotice(describeProblem(problem)));
         ready = true;
         setStatus('ready');
         await checkRemote();
@@ -352,6 +367,8 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
 
     return () => {
       cancelled = true;
+      readAloudRef.current?.stop();
+      readAloudRef.current = null;
       flush();
       flushPush();
       document.removeEventListener('keydown', onKey);
@@ -418,6 +435,23 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
         >
           ☰
         </button>
+        {readAloudRef.current?.isAvailable() && (
+          <button
+            className={`icon-button${speech !== 'stopped' ? ' is-active' : ''}`}
+            onClick={() => {
+              const reader = readAloudRef.current;
+              if (!reader) return;
+              if (reader.state === 'stopped') void reader.start();
+              else reader.stop();
+            }}
+            disabled={status !== 'ready'}
+            title={speech === 'stopped' ? t.reader.speech.listen : t.reader.speech.stop}
+            aria-label={speech === 'stopped' ? t.reader.speech.listen : t.reader.speech.stop}
+            aria-pressed={speech !== 'stopped'}
+          >
+            <Icon name="listen" />
+          </button>
+        )}
         <button
           className={`icon-button${panel === 'settings' ? ' is-active' : ''}`}
           onClick={() => togglePanel('settings')}
@@ -444,7 +478,7 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
               <button
                 className="button button--primary"
                 onClick={() => {
-                  void viewRef.current?.goTo(offer.cfi);
+                  if (viewRef.current) followed(viewRef.current.goTo(offer.cfi));
                   setOffer(null);
                 }}
               >
@@ -464,6 +498,28 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
             </button>
             <button className="icon-button" onClick={() => setReturnTo(null)} title={t.reader.dismiss} aria-label={t.reader.dismiss}>
               ×
+            </button>
+          </div>
+        )}
+
+        {speech !== 'stopped' && (
+          <div className="speech" role="group" aria-label={t.reader.speech.title}>
+            <button className="icon-button" onClick={() => readAloudRef.current?.skip(-1)} title={t.reader.speech.prev} aria-label={t.reader.speech.prev}>
+              <Icon name="prev" />
+            </button>
+            <button
+              className="icon-button speech__play"
+              onClick={() => (speech === 'playing' ? readAloudRef.current?.pause() : readAloudRef.current?.resume())}
+              title={speech === 'playing' ? t.reader.speech.pause : t.reader.speech.resume}
+              aria-label={speech === 'playing' ? t.reader.speech.pause : t.reader.speech.resume}
+            >
+              <Icon name={speech === 'playing' ? 'pause' : 'play'} />
+            </button>
+            <button className="icon-button" onClick={() => readAloudRef.current?.skip(1)} title={t.reader.speech.next} aria-label={t.reader.speech.next}>
+              <Icon name="next" />
+            </button>
+            <button className="icon-button" onClick={() => readAloudRef.current?.stop()} title={t.reader.speech.stop} aria-label={t.reader.speech.stop}>
+              <Icon name="stop" />
             </button>
           </div>
         )}
@@ -516,7 +572,7 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
         {panel === 'settings' && (
           <aside className="panel panel--right" aria-label={t.reader.settings}>
             <h2>{t.reader.settings}</h2>
-            <SettingsPanel settings={settings} onChange={onSettingsChange} />
+            <SettingsPanel settings={settings} onChange={onSettingsChange} bookLang={bookLang} />
           </aside>
         )}
       </main>
@@ -528,8 +584,8 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
           max={1000}
           value={Math.round(fraction * 1000)}
           onChange={(e) => setFraction(Number(e.target.value) / 1000)}
-          onPointerUp={(e) => void viewRef.current?.goToFraction(Number(e.currentTarget.value) / 1000)}
-          onKeyUp={(e) => void viewRef.current?.goToFraction(Number(e.currentTarget.value) / 1000)}
+          onPointerUp={(e) => viewRef.current && followed(viewRef.current.goToFraction(Number(e.currentTarget.value) / 1000))}
+          onKeyUp={(e) => viewRef.current && followed(viewRef.current.goToFraction(Number(e.currentTarget.value) / 1000))}
           aria-label={t.reader.position}
           disabled={status !== 'ready'}
         />
@@ -546,6 +602,19 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
       </footer>
     </div>
   );
+}
+
+/** A problem with reading aloud, in words. */
+function describeProblem(problem: ReadAloudProblem): string {
+  const speech = messages().reader.speech;
+  if (problem.kind === 'failed') return speech.failed;
+  let language = problem.lang;
+  try {
+    language = new Intl.DisplayNames([messages().locale], { type: 'language' }).of(problem.lang) ?? problem.lang;
+  } catch {
+    // An odd language code: show it as it is.
+  }
+  return speech.noVoiceFor(language);
 }
 
 /** The offer's sentence with the percentage in bold, wherever the language puts it. */

@@ -1,4 +1,5 @@
 import { JOIN_CSS } from './brokenParagraphs';
+import { SPEECH_HIGHLIGHT, SPEECH_PAUSES, SPEECH_PITCH_MAX,SPEECH_PITCH_MIN, SPEECH_RATE_MAX, SPEECH_RATE_MIN } from './speech';
 import type { Flow, FontFamily, Paragraphs, ReaderSettings, TextAlign, Theme } from './types';
 
 const KEY = 'reader.settings';
@@ -19,6 +20,11 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   flow: 'paginated',
   tapToTurn: true,
   animated: true,
+  speechVoices: {},
+  speechRate: 1,
+  speechPitch: 1,
+  speechPause: 'normal',
+  speechDialogue: true,
 };
 
 export const FONT_SIZE_MIN = 70;
@@ -58,6 +64,16 @@ function isFontFamily(value: unknown): value is FontFamily {
   return value === 'book' || value === 'serif' || value === 'sans' || (typeof value === 'string' && /^user:\S+$/.test(value));
 }
 
+const tenths = (value: number) => Math.round(value * 10) / 10;
+
+/** Language → voice id, keeping only well-formed pairs. */
+function voiceChoices(value: unknown): Record<string, string> {
+  if (!value || typeof value !== 'object') return {};
+  return Object.fromEntries(
+    Object.entries(value).filter(([lang, id]) => /^[a-z]{2,3}$/.test(lang) && typeof id === 'string' && id.length > 0),
+  );
+}
+
 /** Settings as stored by any version of the app, or by hand, made whole and valid. */
 export function normalizeSettings(stored: unknown): ReaderSettings {
   const s = (stored && typeof stored === 'object' ? stored : {}) as Partial<Record<keyof ReaderSettings, unknown>>;
@@ -78,6 +94,11 @@ export function normalizeSettings(stored: unknown): ReaderSettings {
     flow: oneOf(FLOWS, s.flow, d.flow),
     tapToTurn: typeof s.tapToTurn === 'boolean' ? s.tapToTurn : d.tapToTurn,
     animated: typeof s.animated === 'boolean' ? s.animated : d.animated,
+    speechVoices: voiceChoices(s.speechVoices),
+    speechRate: tenths(clamp(s.speechRate, SPEECH_RATE_MIN, SPEECH_RATE_MAX, d.speechRate)),
+    speechPitch: tenths(clamp(s.speechPitch, SPEECH_PITCH_MIN, SPEECH_PITCH_MAX, d.speechPitch)),
+    speechPause: oneOf(SPEECH_PAUSES, s.speechPause, d.speechPause),
+    speechDialogue: typeof s.speechDialogue === 'boolean' ? s.speechDialogue : d.speechDialogue,
   };
 }
 
@@ -185,6 +206,8 @@ export function bookCss(settings: ReaderSettings, userFontUrl?: string): string 
     }`,
     'pre { white-space: pre-wrap !important; }',
     JOIN_CSS,
+    // The sentence being read aloud (src/speech/readAloud.ts); readable on light and dark pages.
+    `::highlight(${SPEECH_HIGHLIGHT}) { background-color: rgba(255, 193, 7, 0.38); color: inherit; }`,
     `aside[epub|type~="endnote"],
     aside[epub|type~="footnote"],
     aside[epub|type~="note"],
