@@ -1,5 +1,5 @@
 import { createStore, del, get, set } from 'idb-keyval';
-import { AuthRequiredError, NotFoundError, type RemoteFile, type SyncProvider } from './SyncProvider';
+import { AuthRequiredError, NotFoundError, SyncError, type RemoteFile, type SyncProvider } from './SyncProvider';
 
 const handles = createStore('reader-sync', 'handles');
 const HANDLE_KEY = 'folder';
@@ -31,8 +31,13 @@ export class FolderProvider implements SyncProvider {
       this.#granted = true;
       return;
     }
-    if (!window.showDirectoryPicker) throw new Error('Цей браузер не дає доступу до папок');
-    await this.attach(await window.showDirectoryPicker({ id: 'reader-sync', mode: 'readwrite' }));
+    if (!window.showDirectoryPicker) throw new SyncError('folder-unsupported');
+    try {
+      await this.attach(await window.showDirectoryPicker({ id: 'reader-sync', mode: 'readwrite' }));
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') throw new SyncError('cancelled');
+      throw error;
+    }
   }
 
   /** Uses a folder handle got some other way; also how tests give it one. */
@@ -62,7 +67,7 @@ export class FolderProvider implements SyncProvider {
   }
 
   #requireRoot(): FileSystemDirectoryHandle {
-    if (!this.#root || !this.#granted) throw new AuthRequiredError('Потрібно знову дозволити доступ до папки');
+    if (!this.#root || !this.#granted) throw new AuthRequiredError('folder-permission');
     return this.#root;
   }
 
@@ -122,7 +127,7 @@ export class FolderProvider implements SyncProvider {
   async #parent(path: string, create: boolean): Promise<{ dir: FileSystemDirectoryHandle; name: string }> {
     const parts = path.split('/');
     const name = parts.pop();
-    if (!name) throw new Error(`Неправильний шлях ${path}`);
+    if (!name) throw new SyncError('bad-path', path);
     let dir = this.#requireRoot();
     for (const part of parts) dir = await dir.getDirectoryHandle(part, { create });
     return { dir, name };
@@ -131,7 +136,7 @@ export class FolderProvider implements SyncProvider {
   #mapError(error: unknown): unknown {
     if (error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'SecurityError')) {
       this.#granted = false;
-      return new AuthRequiredError('Потрібно знову дозволити доступ до папки');
+      return new AuthRequiredError('folder-permission');
     }
     return error;
   }

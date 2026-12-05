@@ -48,17 +48,44 @@ export interface RemoteFile {
   size: number;
 }
 
+/** What went wrong, as a code the interface turns into a message in the user's language. */
+export type SyncErrorCode =
+  | 'google-not-configured'
+  | 'google-script'
+  | 'google-popup-closed'
+  | 'google-popup-blocked'
+  | 'google-signin'
+  | 'google-scope'
+  | 'google-session'
+  | 'google-http'
+  | 'google-upload'
+  | 'folder-unsupported'
+  | 'folder-permission'
+  | 'bad-path'
+  | 'cancelled';
+
+export class SyncError extends Error {
+  constructor(
+    readonly code: SyncErrorCode,
+    /** Untranslated specifics from the service, shown after the message. */
+    readonly detail?: string,
+  ) {
+    super(detail ? `${code}: ${detail}` : code);
+    this.name = 'SyncError';
+  }
+}
+
 /** The provider lost its access (an expired sign-in, a revoked folder permission). */
-export class AuthRequiredError extends Error {
-  constructor(message = 'Потрібно підключитися знову') {
-    super(message);
+export class AuthRequiredError extends SyncError {
+  constructor(code: 'google-session' | 'folder-permission') {
+    super(code);
     this.name = 'AuthRequiredError';
   }
 }
 
 export class NotFoundError extends Error {
   constructor(path: string) {
-    super(`Немає файлу ${path}`);
+    super(`No file at ${path}`);
     this.name = 'NotFoundError';
   }
 }

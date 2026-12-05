@@ -5,24 +5,15 @@ import { deviceId, getBookFile, getPosition, listBooks, savePosition } from '../
 import { shouldOfferRemote } from '../core/position';
 import { FONT_SIZE_MAX, FONT_SIZE_MIN, FONT_SIZE_STEP, bookCss } from '../core/settings';
 import type { Flow, ReaderSettings, ReadingPosition, Theme } from '../core/types';
+import { formatTime, splitAt, useI18n } from '../i18n';
 import { fetchRemotePosition, pushRemotePosition } from '../sync/manager';
-import { formatTime } from './SyncDialog';
 
 const SAVE_DELAY = 800;
 /** Sending the position to sync waits for the reader to settle on a page. */
 const PUSH_DELAY = 5000;
 
-const THEMES: { value: Theme; label: string }[] = [
-  { value: 'auto', label: 'Як у системі' },
-  { value: 'light', label: 'Світла' },
-  { value: 'sepia', label: 'Сепія' },
-  { value: 'dark', label: 'Темна' },
-];
-
-const FLOWS: { value: Flow; label: string }[] = [
-  { value: 'paginated', label: 'Сторінки' },
-  { value: 'scrolled', label: 'Прокрутка' },
-];
+const THEMES: Theme[] = ['auto', 'light', 'sepia', 'dark'];
+const FLOWS: Flow[] = ['paginated', 'scrolled'];
 
 type Panel = 'toc' | 'settings' | null;
 
@@ -34,6 +25,7 @@ interface Props {
 }
 
 export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
+  const t = useI18n();
   const host = useRef<HTMLDivElement>(null);
   const viewRef = useRef<View | null>(null);
   const settingsRef = useRef(settings);
@@ -134,7 +126,7 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
       try {
         const [file, position, books] = await Promise.all([getBookFile(bookId), getPosition(bookId), listBooks()]);
         if (cancelled) return;
-        if (!file) throw new Error('Файлу книги немає в сховищі');
+        if (!file) throw new Error('The book file is missing from storage');
         latest = position;
         setTitle(books.find((b) => b.id === bookId)?.title ?? file.name);
 
@@ -200,7 +192,7 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
   return (
     <div className="reader">
       <header className="reader__bar">
-        <button className="icon-button" onClick={onClose} title="До бібліотеки" aria-label="До бібліотеки">
+        <button className="icon-button" onClick={onClose} title={t.reader.back} aria-label={t.reader.back}>
           ←
         </button>
         <div className="reader__title">
@@ -211,35 +203,33 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
           className={`icon-button${panel === 'toc' ? ' is-active' : ''}`}
           onClick={() => togglePanel('toc')}
           disabled={toc.length === 0}
-          title="Зміст"
-          aria-label="Зміст"
+          title={t.reader.toc}
+          aria-label={t.reader.toc}
         >
           ☰
         </button>
         <button
           className={`icon-button${panel === 'settings' ? ' is-active' : ''}`}
           onClick={() => togglePanel('settings')}
-          title="Налаштування"
-          aria-label="Налаштування"
+          title={t.reader.settings}
+          aria-label={t.reader.settings}
         >
           Aa
         </button>
       </header>
 
       <main className="reader__body">
-        <button className="reader__turn reader__turn--left" onClick={() => void viewRef.current?.goLeft()} aria-label="Попередня сторінка">
+        <button className="reader__turn reader__turn--left" onClick={() => void viewRef.current?.goLeft()} aria-label={t.reader.prevPage}>
           ‹
         </button>
         <div className="reader__host" ref={host} />
-        <button className="reader__turn reader__turn--right" onClick={() => void viewRef.current?.goRight()} aria-label="Наступна сторінка">
+        <button className="reader__turn reader__turn--right" onClick={() => void viewRef.current?.goRight()} aria-label={t.reader.nextPage}>
           ›
         </button>
 
         {offer && (
           <div className="offer" role="status">
-            <span>
-              На іншому пристрої ви дочитали до <strong>{Math.round(offer.fraction * 100)}%</strong> ({formatTime(offer.updatedAt)}).
-            </span>
+            <OfferText template={t.reader.offer} percent={Math.round(offer.fraction * 100)} when={formatTime(offer.updatedAt)} />
             <span className="offer__actions">
               <button
                 className="button button--primary"
@@ -248,43 +238,43 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
                   setOffer(null);
                 }}
               >
-                Перейти туди
+                {t.reader.goThere}
               </button>
               <button className="button" onClick={() => setOffer(null)}>
-                Залишитися тут
+                {t.reader.stayHere}
               </button>
             </span>
           </div>
         )}
 
-        {status === 'loading' && <div className="reader__status">Відкриваю книгу…</div>}
+        {status === 'loading' && <div className="reader__status">{t.reader.loading}</div>}
         {status === 'error' && (
           <div className="reader__status">
-            <p>Не вдалося відкрити книгу.</p>
+            <p>{t.reader.openFailed}</p>
             <button className="button" onClick={onClose}>
-              Повернутися до бібліотеки
+              {t.reader.backToLibrary}
             </button>
           </div>
         )}
 
         {panel && <div className="scrim" onClick={() => setPanel(null)} />}
         {panel === 'toc' && (
-          <aside className="panel panel--left" aria-label="Зміст">
-            <h2>Зміст</h2>
-            <TocList items={toc} current={chapter} onPick={goTo} />
+          <aside className="panel panel--left" aria-label={t.reader.toc}>
+            <h2>{t.reader.toc}</h2>
+            <TocList items={toc} current={chapter} onPick={goTo} untitled={t.reader.untitled} />
           </aside>
         )}
         {panel === 'settings' && (
-          <aside className="panel panel--right" aria-label="Налаштування">
-            <h2>Налаштування</h2>
+          <aside className="panel panel--right" aria-label={t.reader.settings}>
+            <h2>{t.reader.settings}</h2>
             <section>
-              <h3>Розмір шрифту</h3>
+              <h3>{t.reader.fontSize}</h3>
               <div className="stepper">
                 <button
                   className="button"
                   onClick={() => onSettingsChange({ fontSize: Math.max(FONT_SIZE_MIN, settings.fontSize - FONT_SIZE_STEP) })}
                   disabled={settings.fontSize <= FONT_SIZE_MIN}
-                  aria-label="Зменшити шрифт"
+                  aria-label={t.reader.smaller}
                 >
                   A−
                 </button>
@@ -293,36 +283,36 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
                   className="button"
                   onClick={() => onSettingsChange({ fontSize: Math.min(FONT_SIZE_MAX, settings.fontSize + FONT_SIZE_STEP) })}
                   disabled={settings.fontSize >= FONT_SIZE_MAX}
-                  aria-label="Збільшити шрифт"
+                  aria-label={t.reader.larger}
                 >
                   A+
                 </button>
               </div>
             </section>
             <section>
-              <h3>Тема</h3>
+              <h3>{t.reader.theme}</h3>
               <div className="choices">
                 {THEMES.map((theme) => (
                   <button
-                    key={theme.value}
-                    className={`choice choice--${theme.value}${settings.theme === theme.value ? ' is-active' : ''}`}
-                    onClick={() => onSettingsChange({ theme: theme.value })}
+                    key={theme}
+                    className={`choice choice--${theme}${settings.theme === theme ? ' is-active' : ''}`}
+                    onClick={() => onSettingsChange({ theme })}
                   >
-                    {theme.label}
+                    {t.reader.themes[theme]}
                   </button>
                 ))}
               </div>
             </section>
             <section>
-              <h3>Режим читання</h3>
+              <h3>{t.reader.flow}</h3>
               <div className="choices">
                 {FLOWS.map((flow) => (
                   <button
-                    key={flow.value}
-                    className={`choice${settings.flow === flow.value ? ' is-active' : ''}`}
-                    onClick={() => onSettingsChange({ flow: flow.value })}
+                    key={flow}
+                    className={`choice${settings.flow === flow ? ' is-active' : ''}`}
+                    onClick={() => onSettingsChange({ flow })}
                   >
-                    {flow.label}
+                    {t.reader.flows[flow]}
                   </button>
                 ))}
               </div>
@@ -340,7 +330,7 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
           onChange={(e) => setFraction(Number(e.target.value) / 1000)}
           onPointerUp={(e) => void viewRef.current?.goToFraction(Number(e.currentTarget.value) / 1000)}
           onKeyUp={(e) => void viewRef.current?.goToFraction(Number(e.currentTarget.value) / 1000)}
-          aria-label="Позиція в книзі"
+          aria-label={t.reader.position}
           disabled={status !== 'ready'}
         />
         <span className="reader__percent">{Math.round(fraction * 100)}%</span>
@@ -349,15 +339,37 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
   );
 }
 
-function TocList({ items, current, onPick }: { items: TocItem[]; current: string; onPick: (href: string) => void }) {
+/** The offer's sentence with the percentage in bold, wherever the language puts it. */
+function OfferText({ template, percent, when }: { template: string; percent: number; when: string }) {
+  const [before, after] = splitAt(template.replace('{when}', when), 'percent');
+  return (
+    <span>
+      {before}
+      <strong>{percent}%</strong>
+      {after}
+    </span>
+  );
+}
+
+function TocList({
+  items,
+  current,
+  onPick,
+  untitled,
+}: {
+  items: TocItem[];
+  current: string;
+  onPick: (href: string) => void;
+  untitled: string;
+}) {
   return (
     <ul className="toc">
       {items.map((item, index) => (
         <li key={`${item.href}-${index}`}>
           <button className={item.label === current ? 'is-active' : ''} onClick={() => onPick(item.href)}>
-            {item.label.trim() || 'Без назви'}
+            {item.label.trim() || untitled}
           </button>
-          {item.subitems && item.subitems.length > 0 && <TocList items={item.subitems} current={current} onPick={onPick} />}
+          {item.subitems && item.subitems.length > 0 && <TocList items={item.subitems} current={current} onPick={onPick} untitled={untitled} />}
         </li>
       ))}
     </ul>

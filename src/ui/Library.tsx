@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { addBook, listBooks, listPositions, removeBook } from '../core/library';
 import type { BookRecord, ReadingPosition } from '../core/types';
+import { LANGUAGES, setLanguage, t as messages, useI18n, useLanguage, type Language } from '../i18n';
 import { takeSharedFiles, usePwa } from '../pwa';
 import { connect, onLibraryChanged, syncNow, useSync } from '../sync/manager';
 import { APP_VERSION } from '../version';
@@ -22,6 +23,8 @@ export function Library({ onOpen }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const sync = useSync();
   const { install } = usePwa();
+  const t = useI18n();
+  const language = useLanguage();
 
   const refresh = useCallback(async () => {
     const [list, pos] = await Promise.all([listBooks(), listPositions()]);
@@ -54,14 +57,14 @@ export function Library({ onOpen }: Props) {
         failed.push(file.name);
       }
     }
-    setErrors(failed.map((name) => `Не вдалося відкрити «${name}»: формат не підтримується або файл пошкоджений.`));
+    setErrors(failed.map((name) => messages().library.openFailed(name)));
     await refresh();
     setBusy(false);
     void syncNow();
   };
 
   const remove = async (book: BookRecord) => {
-    if (!window.confirm(`Видалити «${book.title}» з бібліотеки? Позицію читання теж буде видалено.`)) return;
+    if (!window.confirm(t.library.confirmRemove(book.title))) return;
     await removeBook(book.id);
     await refresh();
     void syncNow();
@@ -85,24 +88,36 @@ export function Library({ onOpen }: Props) {
     >
       <header className="library__header">
         <h1>
-          Читалка <span className="version">v{APP_VERSION}</span>
+          {t.appName} <span className="version">v{APP_VERSION}</span>
         </h1>
         <div className="library__actions">
+          <label className="language" title={t.language}>
+            <span className="language__icon" aria-hidden="true">
+              🌐
+            </span>
+            <select value={language} onChange={(e) => void setLanguage(e.target.value as Language)} aria-label={t.language}>
+              {LANGUAGES.map((option) => (
+                <option key={option.code} value={option.code} lang={option.code}>
+                  {option.name}
+                </option>
+              ))}
+            </select>
+          </label>
           {install && (
-            <button className="button" onClick={() => void install()} title="Встановити як застосунок на цей пристрій">
-              Встановити
+            <button className="button" onClick={() => void install()} title={t.library.installHint}>
+              {t.library.install}
             </button>
           )}
           <button
             className={`button sync-button sync-button--${sync.status}`}
             onClick={() => setSyncOpen(true)}
-            title={describeStatus(sync)}
+            title={describeStatus(t, sync)}
           >
             <span className="sync-dot" aria-hidden="true" />
-            Синхронізація
+            {t.library.sync}
           </button>
           <button className="button button--primary" onClick={() => input.current?.click()} disabled={busy}>
-            {busy ? 'Додаю…' : '+ Додати книгу'}
+            {busy ? t.library.adding : t.library.addBook}
           </button>
         </div>
         <input
@@ -122,11 +137,11 @@ export function Library({ onOpen }: Props) {
       {sync.providerId && (
         <div className={`sync-line${sync.status === 'error' || sync.status === 'needs-auth' ? ' sync-line--warn' : ''}`}>
           <span>
-            {sync.providerId === 'folder' ? 'Папка' : 'Google Диск'} · {describeStatus(sync)}
+            {sync.providerId === 'folder' ? t.sync.folderShort : t.sync.googleShort} · {describeStatus(t, sync)}
           </span>
           {sync.status === 'needs-auth' && (
             <button className="link-button" onClick={() => void connect(sync.providerId!)}>
-              {sync.providerId === 'folder' ? 'Дозволити доступ' : 'Увійти знову'}
+              {sync.providerId === 'folder' ? t.sync.reconnectFolderShort : t.sync.reconnectGoogleShort}
             </button>
           )}
         </div>
@@ -144,9 +159,9 @@ export function Library({ onOpen }: Props) {
 
       {books === null ? null : books.length === 0 ? (
         <div className="empty">
-          <p className="empty__title">Бібліотека порожня</p>
-          <p>Додайте книгу кнопкою вгорі або перетягніть файл сюди.</p>
-          <p className="muted">Підтримуються EPUB, FB2, MOBI, AZW3 і CBZ.</p>
+          <p className="empty__title">{t.library.emptyTitle}</p>
+          <p>{t.library.emptyText}</p>
+          <p className="muted">{t.library.formats}</p>
         </div>
       ) : (
         <ul className="shelf">
@@ -176,12 +191,13 @@ function BookCard({
   onOpen: () => void;
   onRemove: () => void;
 }) {
+  const t = useI18n();
   const cover = useObjectUrl(book.cover);
   const percent = position ? Math.round(position.fraction * 100) : null;
 
   return (
     <li className="card">
-      <button className="card__open" onClick={onOpen} title={`Відкрити «${book.title}»`}>
+      <button className="card__open" onClick={onOpen} title={t.library.open(book.title)}>
         <div className="card__cover">
           {cover ? (
             <img src={cover} alt="" />
@@ -192,7 +208,7 @@ function BookCard({
         <span className="card__title">{book.title}</span>
         {book.author && <span className="card__author">{book.author}</span>}
         <span className="card__progress">
-          {percent === null ? 'Не розпочато' : `Прочитано ${percent}%`}
+          {percent === null ? t.library.notStarted : t.library.progress(percent)}
           {percent !== null && (
             <span className="bar">
               <span style={{ width: `${percent}%` }} />
@@ -200,7 +216,7 @@ function BookCard({
           )}
         </span>
       </button>
-      <button className="card__remove" onClick={onRemove} aria-label={`Видалити «${book.title}»`} title="Видалити">
+      <button className="card__remove" onClick={onRemove} aria-label={t.library.remove(book.title)} title={t.library.removeShort}>
         ×
       </button>
     </li>

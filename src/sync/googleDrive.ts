@@ -1,4 +1,4 @@
-import { AuthRequiredError, NotFoundError, type RemoteFile, type SyncProvider } from './SyncProvider';
+import { AuthRequiredError, NotFoundError, SyncError, type RemoteFile, type SyncProvider } from './SyncProvider';
 
 // Minimal types for Google Identity Services, loaded from Google at run time.
 interface TokenResponse {
@@ -61,11 +61,11 @@ function loadGis(): Promise<GoogleOAuth2> {
     script.onload = () => {
       const oauth2 = window.google?.accounts?.oauth2;
       if (oauth2) resolve(oauth2);
-      else reject(new Error('Бібліотека входу Google не завантажилась'));
+      else reject(new SyncError('google-script'));
     };
     script.onerror = () => {
       gisLoading = null;
-      reject(new Error('Не вдалося завантажити вхід Google. Перевірте з’єднання з інтернетом.'));
+      reject(new SyncError('google-script'));
     };
     document.head.append(script);
   });
@@ -106,29 +106,28 @@ export class GoogleDriveProvider implements SyncProvider {
   }
 
   async connect(): Promise<void> {
-    if (!this.clientId) throw new Error('Google Диск не налаштовано: немає VITE_GOOGLE_CLIENT_ID');
+    if (!this.clientId) throw new SyncError('google-not-configured');
     const oauth2 = await loadGis();
     const known = localStorage.getItem(CONNECTED_KEY) === '1';
     const response = await new Promise<TokenResponse>((resolve, reject) => {
       const client = oauth2.initTokenClient({
         client_id: this.clientId!,
         scope: SCOPE,
-        callback: (result) => (result.error ? reject(new Error(result.error_description ?? result.error)) : resolve(result)),
+        callback: (result) =>
+          result.error ? reject(new SyncError('google-signin', result.error_description ?? result.error)) : resolve(result),
         error_callback: (error) =>
           reject(
-            new Error(
-              error.type === 'popup_closed'
-                ? 'Вікно входу Google закрито'
-                : error.type === 'popup_failed_to_open'
-                  ? 'Браузер заблокував вікно входу Google. Дозвольте спливні вікна для цього сайту.'
-                  : (error.message ?? 'Не вдалося увійти в Google'),
-            ),
+            error.type === 'popup_closed'
+              ? new SyncError('google-popup-closed')
+              : error.type === 'popup_failed_to_open'
+                ? new SyncError('google-popup-blocked')
+                : new SyncError('google-signin', error.message),
           ),
       });
       client.requestAccessToken({ prompt: known ? '' : 'consent' });
     });
     if (!oauth2.hasGrantedAllScopes(response, SCOPE)) {
-      throw new Error('Потрібно дозволити доступ до Google Диска, інакше синхронізація не працюватиме');
+      throw new SyncError('google-scope');
     }
     this.#token = { value: response.access_token, expiresAt: Date.now() + (Number(response.expires_in) - 60) * 1000 };
     localStorage.setItem(TOKEN_KEY, JSON.stringify(this.#token));
@@ -155,14 +154,14 @@ export class GoogleDriveProvider implements SyncProvider {
   }
 
   async #fetch(url: string, init: RequestInit = {}): Promise<Response> {
-    if (!this.isConnected()) throw new AuthRequiredError('Сеанс Google завершився — увійдіть знову');
+    if (!this.isConnected()) throw new AuthRequiredError('google-session');
     const headers = new Headers(init.headers);
     headers.set('Authorization', `Bearer ${this.#token!.value}`);
     const response = await fetch(url, { ...init, headers });
     if (response.status === 401) {
       this.#token = null;
       localStorage.removeItem(TOKEN_KEY);
-      throw new AuthRequiredError('Сеанс Google завершився — увійдіть знову');
+      throw new AuthRequiredError('google-session');
     }
     return response;
   }
@@ -175,7 +174,7 @@ export class GoogleDriveProvider implements SyncProvider {
     } catch {
       // No JSON body.
     }
-    throw new Error(`Google Диск відповів помилкою ${response.status}${detail ? `: ${detail}` : ''}`);
+    throw new SyncError('google-http', `${response.status}${detail ? `: ${detail}` : ''}`);
   }
 
   async list(prefix: string): Promise<RemoteFile[]> {
@@ -281,7 +280,7 @@ export class GoogleDriveProvider implements SyncProvider {
         }),
       );
       const session = start.headers.get('Location');
-      if (!session) throw new Error('Google Диск не почав завантаження файлу');
+      if (!session) throw new SyncError('google-upload');
       created = (await (
         await this.#check(await this.#fetch(session, { method: 'PUT', headers: { 'Content-Type': type }, body: data }))
       ).json()) as { id: string };

@@ -59,7 +59,7 @@ async function registerServiceWorker(): Promise<void> {
   try {
     registration = await navigator.serviceWorker.register('./sw.js');
   } catch (error) {
-    console.warn('Service worker не зареєструвався', error);
+    console.warn('Service worker registration failed', error);
     return;
   }
 
@@ -103,7 +103,7 @@ export async function takeSharedFiles(): Promise<File[]> {
   for (const request of await cache.keys()) {
     const response = await cache.match(request);
     if (response) {
-      const name = decodeURIComponent(response.headers.get('X-File-Name') ?? 'книга');
+      const name = decodeURIComponent(response.headers.get('X-File-Name') ?? 'book');
       files.push(new File([await response.blob()], name, { type: response.headers.get('Content-Type') ?? '' }));
     }
     await cache.delete(request);
