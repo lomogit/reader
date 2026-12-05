@@ -100,7 +100,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   // The app is one page: any address inside it opens index.html, from the cache first.
-  if (request.mode === 'navigate') {
+  // The privacy policy is a page of its own that Google links to from its sign-in screen.
+  if (request.mode === 'navigate' && url.href !== scoped('privacy.html')) {
     event.respondWith(
       caches.match(scoped('index.html'), { ignoreVary: true }).then((cached) => cached ?? fetch(request)),
     );
