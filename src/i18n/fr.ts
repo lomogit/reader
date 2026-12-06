@@ -13,7 +13,7 @@ export const fr: Messages = {
     adding: 'Ajout en cours…',
     emptyTitle: 'Votre bibliothèque est vide',
     emptyText: 'Ajoutez un livre avec le bouton ci-dessus ou déposez un fichier ici.',
-    formats: 'Formats pris en charge : EPUB, FB2, MOBI, AZW3 et CBZ.',
+    formats: 'Formats pris en charge : EPUB, FB2, MOBI, AZW3, CBZ, TXT et DOCX.',
     openFailed: (name) => `Impossible d’ouvrir « ${name} » : format non pris en charge ou fichier endommagé.`,
     confirmRemove: (title) => `Supprimer « ${title} » de la bibliothèque ? La position de lecture sera aussi supprimée.`,
     open: (title) => `Ouvrir « ${title} »`,

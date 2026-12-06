@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { addBook, listBooks, listPositions, refreshCovers, removeBook } from '../core/library';
 import type { BookRecord, ReadingPosition } from '../core/types';
@@ -7,7 +8,13 @@ import { connect, onLibraryChanged, syncNow, useSync } from '../sync/manager';
 import { APP_VERSION } from '../version';
 import { SyncDialog, describeStatus } from './SyncDialog';
 
-const ACCEPT = '.epub,.fb2,.fbz,.mobi,.azw,.azw3,.cbz,application/epub+zip';
+/**
+ * The book files to offer. Android's picker knows files by type, not by name, and it
+ * has no type for FB2 (nor for MOBI's cousins): any filter there greys FB2 out. So the
+ * app shows every file, and one it cannot open is reported as such.
+ * .zip is for FB2 packed as .fb2.zip, the way most FB2 books are shared.
+ */
+const ACCEPT = Capacitor.isNativePlatform() ? undefined : '.epub,.fb2,.fbz,.zip,.mobi,.azw,.azw3,.cbz,.txt,.docx,application/epub+zip';
 
 interface Props {
   onOpen: (bookId: string) => void;

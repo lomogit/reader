@@ -13,7 +13,7 @@ export const bg: Messages = {
     adding: 'Добавяне…',
     emptyTitle: 'Библиотеката е празна',
     emptyText: 'Добавете книга с бутона горе или плъзнете файл тук.',
-    formats: 'Поддържат се EPUB, FB2, MOBI, AZW3 и CBZ.',
+    formats: 'Поддържат се EPUB, FB2, MOBI, AZW3, CBZ, TXT и DOCX.',
     openFailed: (name) => `„${name}“ не може да се отвори: форматът не се поддържа или файлът е повреден.`,
     confirmRemove: (title) => `Да се премахне ли „${title}“ от библиотеката? Мястото на четене също ще бъде изтрито.`,
     open: (title) => `Отваряне на „${title}“`,

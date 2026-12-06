@@ -110,6 +110,8 @@ function blockOf(target: Element): Element | null {
   // The link may name an empty anchor or a marker inside the note: the note is the block around it.
   while (block.matches(INLINE) && block.parentElement) block = block.parentElement;
   block = block.closest(NOTE_BLOCK) ?? block;
+  // FB2: each note is a section of its own, with its number as the title.
+  if (block.matches('section') && !block.querySelector('section') && block.querySelector(':scope > p')) return block;
   if (block.matches('body, html, section, article') || block.textContent?.trim() === '') {
     // An anchor standing alone before its note.
     const next = (target.matches(INLINE) ? target : block).nextElementSibling;
@@ -197,7 +199,10 @@ export function noteText(target: Element, marker: string | null = null): string[
 
   const parts = blocks.flatMap((b) =>
     Array.from(b.children).some((child) => child.matches('p, div'))
-      ? Array.from(b.children, (child) => child.textContent ?? '')
+      ? // Not the note's title (FB2), which is only its number.
+        Array.from(b.children)
+          .filter((child) => !child.matches('header'))
+          .map((child) => child.textContent ?? '')
       : [b.textContent ?? ''],
   );
   const paragraphs = parts.map((part) => part.replace(/\s+/g, ' ').trim()).filter(Boolean);

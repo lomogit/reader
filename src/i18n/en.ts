@@ -13,7 +13,7 @@ export const en: Messages = {
     adding: 'Adding…',
     emptyTitle: 'Your library is empty',
     emptyText: 'Add a book with the button above or drop a file here.',
-    formats: 'EPUB, FB2, MOBI, AZW3 and CBZ are supported.',
+    formats: 'EPUB, FB2, MOBI, AZW3, CBZ, TXT and DOCX are supported.',
     openFailed: (name) => `Could not open “${name}”: the format is not supported or the file is damaged.`,
     confirmRemove: (title) => `Remove “${title}” from the library? Its reading position will be removed too.`,
     open: (title) => `Open “${title}”`,

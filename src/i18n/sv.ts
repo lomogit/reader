@@ -13,7 +13,7 @@ export const sv: Messages = {
     adding: 'Lägger till…',
     emptyTitle: 'Biblioteket är tomt',
     emptyText: 'Lägg till en bok med knappen ovan eller dra en fil hit.',
-    formats: 'EPUB, FB2, MOBI, AZW3 och CBZ stöds.',
+    formats: 'EPUB, FB2, MOBI, AZW3, CBZ, TXT och DOCX stöds.',
     openFailed: (name) => `Det gick inte att öppna ”${name}”: formatet stöds inte eller så är filen skadad.`,
     confirmRemove: (title) => `Ta bort ”${title}” från biblioteket? Läspositionen tas också bort.`,
     open: (title) => `Öppna ”${title}”`,

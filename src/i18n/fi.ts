@@ -13,7 +13,7 @@ export const fi: Messages = {
     adding: 'Lisätään…',
     emptyTitle: 'Kirjasto on tyhjä',
     emptyText: 'Lisää kirja yllä olevalla painikkeella tai vedä tiedosto tähän.',
-    formats: 'Tuetut muodot: EPUB, FB2, MOBI, AZW3 ja CBZ.',
+    formats: 'Tuetut muodot: EPUB, FB2, MOBI, AZW3, CBZ, TXT ja DOCX.',
     openFailed: (name) => `Tiedostoa ”${name}” ei voitu avata: muotoa ei tueta tai tiedosto on vioittunut.`,
     confirmRemove: (title) => `Poistetaanko ”${title}” kirjastosta? Myös lukukohta poistetaan.`,
     open: (title) => `Avaa ”${title}”`,

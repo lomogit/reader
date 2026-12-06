@@ -11,7 +11,7 @@ device, and the place where you stopped moves between your computer and your pho
 
 ## Features
 
-- **Formats:** EPUB, FB2 and FBZ, MOBI, AZW and AZW3, CBZ (comics).
+- **Formats:** EPUB, FB2 (also zipped: FBZ, FB2.ZIP), MOBI, AZW and AZW3, CBZ (comics), TXT (any encoding; chapters are found by their names) and DOCX (Word: headings, footnotes, pictures).
 - **A library** with covers, authors and how much you have read.
 - **Pages or scrolling.** Page numbers count the whole book.
 - **Contents** and a position slider.

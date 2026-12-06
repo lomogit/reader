@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { LinkDetail, RelocateDetail, TocItem, View } from 'foliate-js/view.js';
-import { makeBook } from 'foliate-js/view.js';
+import { openBook } from '../core/openBook';
 import { useBackButton } from '../backButton';
 import { deviceId, getBookFile, getPosition, listBooks, savePosition } from '../core/library';
 import { findLinkTarget, findNoteByNumber, looksLikeNoteReference, markerOfLink, noteText } from '../core/links';
@@ -329,7 +329,7 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
         latest = position;
         setTitle(books.find((b) => b.id === bookId)?.title ?? file.name);
 
-        const book = await makeBook(file);
+        const book = await openBook(file);
         // Before the view reads it: the chapter name above the text comes from the same list.
         await repairToc(book);
         if (cancelled) return;

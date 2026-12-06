@@ -13,7 +13,7 @@ export const ro: Messages = {
     adding: 'Se adaugă…',
     emptyTitle: 'Biblioteca este goală',
     emptyText: 'Adăugați o carte cu butonul de sus sau trageți un fișier aici.',
-    formats: 'Formate acceptate: EPUB, FB2, MOBI, AZW3 și CBZ.',
+    formats: 'Formate acceptate: EPUB, FB2, MOBI, AZW3, CBZ, TXT și DOCX.',
     openFailed: (name) => `Nu s-a putut deschide „${name}”: formatul nu este acceptat sau fișierul este deteriorat.`,
     confirmRemove: (title) => `Eliminați „${title}” din bibliotecă? Va fi ștearsă și poziția de citire.`,
     open: (title) => `Deschideți „${title}”`,

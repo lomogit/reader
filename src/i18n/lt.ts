@@ -13,7 +13,7 @@ export const lt: Messages = {
     adding: 'Pridedama…',
     emptyTitle: 'Biblioteka tuščia',
     emptyText: 'Pridėkite knygą mygtuku viršuje arba nutempkite failą čia.',
-    formats: 'Palaikomi formatai: EPUB, FB2, MOBI, AZW3 ir CBZ.',
+    formats: 'Palaikomi formatai: EPUB, FB2, MOBI, AZW3, CBZ, TXT ir DOCX.',
     openFailed: (name) => `Nepavyko atidaryti „${name}“: formatas nepalaikomas arba failas sugadintas.`,
     confirmRemove: (title) => `Pašalinti „${title}“ iš bibliotekos? Skaitymo vieta taip pat bus pašalinta.`,
     open: (title) => `Atidaryti „${title}“`,

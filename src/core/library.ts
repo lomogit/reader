@@ -1,5 +1,6 @@
 import { createStore, del, entries, get, set, values } from 'idb-keyval';
-import { makeBook } from 'foliate-js/view.js';
+import { openBook } from './openBook';
+import { recognizeBook } from './bookFormat';
 import { bookIdOf } from './bookId';
 import { coverOf, isImage } from './cover';
 import { authorOf, titleOf } from './metadata';
@@ -46,13 +47,14 @@ export async function listPositions(): Promise<Record<string, ReadingPosition>> 
  * Adds a file to the library. Throws if foliate cannot read it; a file that is
  * already there (same bytes) keeps its record and position.
  */
-export async function addBook(file: File): Promise<BookRecord> {
+export async function addBook(picked: File): Promise<BookRecord> {
+  const file = await recognizeBook(picked);
   const id = await bookIdOf(file);
   const existing = await get<BookRecord>(id, records);
   if (existing) return existing;
   await del(id, tombstones);
 
-  const book = await makeBook(file);
+  const book = await openBook(file);
   const cover = await coverOf(book);
   const record: BookRecord = {
     id,
@@ -118,7 +120,7 @@ export function refreshCovers(): Promise<boolean> {
       if (!file) continue;
       let cover: Blob | null = null;
       try {
-        cover = await coverOf(await makeBook(file));
+        cover = await coverOf(await openBook(file));
       } catch (error) {
         console.warn('Book not read for its cover', record.fileName, error);
       }
