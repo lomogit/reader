@@ -13,7 +13,7 @@ export const uk = {
     adding: 'Додаю…',
     emptyTitle: 'Бібліотека порожня',
     emptyText: 'Додайте книгу кнопкою вгорі або перетягніть файл сюди.',
-    formats: 'Підтримуються EPUB, FB2, MOBI, AZW3 і CBZ.',
+    formats: 'Підтримуються EPUB, FB2, MOBI, AZW3, CBZ, TXT і DOCX.',
     openFailed: (name: string) => `Не вдалося відкрити «${name}»: формат не підтримується або файл пошкоджений.`,
     confirmRemove: (title: string) => `Видалити «${title}» з бібліотеки? Позицію читання теж буде видалено.`,
     open: (title: string) => `Відкрити «${title}»`,

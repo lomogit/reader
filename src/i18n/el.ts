@@ -13,7 +13,7 @@ export const el: Messages = {
     adding: 'Προσθήκη…',
     emptyTitle: 'Η βιβλιοθήκη είναι άδεια',
     emptyText: 'Προσθέστε ένα βιβλίο με το κουμπί επάνω ή σύρετε ένα αρχείο εδώ.',
-    formats: 'Υποστηρίζονται EPUB, FB2, MOBI, AZW3 και CBZ.',
+    formats: 'Υποστηρίζονται EPUB, FB2, MOBI, AZW3, CBZ, TXT και DOCX.',
     openFailed: (name) => `Δεν ήταν δυνατό το άνοιγμα του «${name}»: η μορφή δεν υποστηρίζεται ή το αρχείο είναι κατεστραμμένο.`,
     confirmRemove: (title) => `Κατάργηση του «${title}» από τη βιβλιοθήκη; Θα διαγραφεί και η θέση ανάγνωσης.`,
     open: (title) => `Άνοιγμα του «${title}»`,

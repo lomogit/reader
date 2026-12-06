@@ -1,7 +1,7 @@
 {
   "name": "reader",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.8.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -20,6 +20,7 @@
     "@capacitor/core": "8.6.3",
     "foliate-js": "^1.0.1",
     "idb-keyval": "^6.3.0",
+    "mammoth": "1.13.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -13,7 +13,7 @@ export const lv: Messages = {
     adding: 'Pievieno…',
     emptyTitle: 'Bibliotēka ir tukša',
     emptyText: 'Pievienojiet grāmatu ar pogu augšā vai ievelciet failu šeit.',
-    formats: 'Tiek atbalstīti EPUB, FB2, MOBI, AZW3 un CBZ.',
+    formats: 'Tiek atbalstīti EPUB, FB2, MOBI, AZW3, CBZ, TXT un DOCX.',
     openFailed: (name) => `Neizdevās atvērt „${name}“: formāts netiek atbalstīts vai fails ir bojāts.`,
     confirmRemove: (title) => `Dzēst „${title}“ no bibliotēkas? Tiks dzēsta arī lasīšanas vieta.`,
     open: (title) => `Atvērt „${title}“`,

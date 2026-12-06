@@ -13,7 +13,7 @@ export const hr: Messages = {
     adding: 'Dodajem…',
     emptyTitle: 'Knjižnica je prazna',
     emptyText: 'Dodajte knjigu gumbom gore ili ovamo povucite datoteku.',
-    formats: 'Podržani su EPUB, FB2, MOBI, AZW3 i CBZ.',
+    formats: 'Podržani su EPUB, FB2, MOBI, AZW3, CBZ, TXT i DOCX.',
     openFailed: (name) => `Datoteku „${name}“ nije moguće otvoriti: format nije podržan ili je datoteka oštećena.`,
     confirmRemove: (title) => `Ukloniti „${title}“ iz knjižnice? Uklonit će se i mjesto čitanja.`,
     open: (title) => `Otvori „${title}“`,

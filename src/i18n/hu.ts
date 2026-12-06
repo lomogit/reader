@@ -13,7 +13,7 @@ export const hu: Messages = {
     adding: 'Hozzáadás…',
     emptyTitle: 'A könyvtár üres',
     emptyText: 'Adjon hozzá egy könyvet a fenti gombbal, vagy húzzon ide egy fájlt.',
-    formats: 'Támogatott formátumok: EPUB, FB2, MOBI, AZW3 és CBZ.',
+    formats: 'Támogatott formátumok: EPUB, FB2, MOBI, AZW3, CBZ, TXT és DOCX.',
     openFailed: (name) => `Nem sikerült megnyitni: „${name}”. A formátum nem támogatott, vagy a fájl sérült.`,
     confirmRemove: (title) => `Eltávolítja a könyvtárból ezt a könyvet: „${title}”? Az olvasási hely is törlődik.`,
     open: (title) => `„${title}” megnyitása`,

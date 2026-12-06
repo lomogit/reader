@@ -13,7 +13,7 @@ export const pt: Messages = {
     adding: 'A adicionar…',
     emptyTitle: 'A biblioteca está vazia',
     emptyText: 'Adicione um livro com o botão acima ou arraste um ficheiro para aqui.',
-    formats: 'Formatos suportados: EPUB, FB2, MOBI, AZW3 e CBZ.',
+    formats: 'Formatos suportados: EPUB, FB2, MOBI, AZW3, CBZ, TXT e DOCX.',
     openFailed: (name) => `Não foi possível abrir «${name}»: o formato não é suportado ou o ficheiro está danificado.`,
     confirmRemove: (title) => `Remover «${title}» da biblioteca? A posição de leitura também será removida.`,
     open: (title) => `Abrir «${title}»`,

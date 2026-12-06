@@ -13,7 +13,7 @@ export const nl: Messages = {
     adding: 'Toevoegen…',
     emptyTitle: 'Je bibliotheek is leeg',
     emptyText: 'Voeg een boek toe met de knop hierboven of sleep een bestand hierheen.',
-    formats: 'EPUB, FB2, MOBI, AZW3 en CBZ worden ondersteund.',
+    formats: 'EPUB, FB2, MOBI, AZW3, CBZ, TXT en DOCX worden ondersteund.',
     openFailed: (name) => `Kan “${name}” niet openen: het formaat wordt niet ondersteund of het bestand is beschadigd.`,
     confirmRemove: (title) => `“${title}” uit de bibliotheek verwijderen? De leespositie wordt ook verwijderd.`,
     open: (title) => `“${title}” openen`,

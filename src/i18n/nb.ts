@@ -13,7 +13,7 @@ export const nb: Messages = {
     adding: 'Legger til…',
     emptyTitle: 'Biblioteket er tomt',
     emptyText: 'Legg til en bok med knappen over, eller dra en fil hit.',
-    formats: 'EPUB, FB2, MOBI, AZW3 og CBZ støttes.',
+    formats: 'EPUB, FB2, MOBI, AZW3, CBZ, TXT og DOCX støttes.',
     openFailed: (name) => `Kunne ikke åpne «${name}»: formatet støttes ikke, eller filen er skadet.`,
     confirmRemove: (title) => `Fjerne «${title}» fra biblioteket? Leseposisjonen blir også fjernet.`,
     open: (title) => `Åpne «${title}»`,

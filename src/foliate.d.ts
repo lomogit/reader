@@ -101,6 +101,24 @@ declare module 'foliate-js/view.js' {
   export function makeBook(file: Blob | string): Promise<FoliateBook>;
 }
 
+/** The zip reader foliate-js carries (zip.js); only what reading a .docx's properties needs. */
+declare module 'foliate-js/vendor/zip.js' {
+  export function configure(options: { useWebWorkers: boolean }): void;
+  export class BlobReader {
+    constructor(blob: Blob);
+  }
+  export class TextWriter {}
+  export interface ZipEntry {
+    filename: string;
+    getData?: (writer: TextWriter) => Promise<string>;
+  }
+  export class ZipReader {
+    constructor(reader: BlobReader);
+    getEntries(): Promise<ZipEntry[]>;
+    close(): Promise<void>;
+  }
+}
+
 declare module 'foliate-js/text-walker.js' {
   export const textWalker: unknown;
 }

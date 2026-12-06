@@ -13,7 +13,7 @@ export const et: Messages = {
     adding: 'Lisan…',
     emptyTitle: 'Raamatukogu on tühi',
     emptyText: 'Lisa raamat ülal oleva nupuga või lohista fail siia.',
-    formats: 'Toetatud on EPUB, FB2, MOBI, AZW3 ja CBZ.',
+    formats: 'Toetatud on EPUB, FB2, MOBI, AZW3, CBZ, TXT ja DOCX.',
     openFailed: (name) => `Faili „${name}“ ei õnnestunud avada: vormingut ei toetata või fail on rikutud.`,
     confirmRemove: (title) => `Kas eemaldada „${title}“ raamatukogust? Ka lugemiskoht eemaldatakse.`,
     open: (title) => `Ava „${title}“`,

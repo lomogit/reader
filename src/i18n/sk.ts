@@ -13,7 +13,7 @@ export const sk: Messages = {
     adding: 'Pridávam…',
     emptyTitle: 'Knižnica je prázdna',
     emptyText: 'Pridajte knihu tlačidlom hore alebo sem presuňte súbor.',
-    formats: 'Podporované formáty: EPUB, FB2, MOBI, AZW3 a CBZ.',
+    formats: 'Podporované formáty: EPUB, FB2, MOBI, AZW3, CBZ, TXT a DOCX.',
     openFailed: (name) => `„${name}“ sa nepodarilo otvoriť: formát nie je podporovaný alebo je súbor poškodený.`,
     confirmRemove: (title) => `Odstrániť „${title}“ z knižnice? Odstráni sa aj pozícia čítania.`,
     open: (title) => `Otvoriť „${title}“`,
