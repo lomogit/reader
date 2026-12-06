@@ -5,6 +5,7 @@ import { bookIdOf } from './bookId';
 import { coverOf, isImage } from './cover';
 import { authorOf, titleOf } from './metadata';
 import { forgetPageCounts } from './pages';
+import { mergeShelves, parseShelves, type Folder, type Shelves } from './shelves';
 import type { BookRecord, ReadingPosition } from './types';
 
 // One IndexedDB database per kind of record: the files are large and read one
@@ -14,6 +15,9 @@ const files = createStore('reader-files', 'files');
 const positions = createStore('reader-positions', 'positions');
 // Books deleted here that sync has not yet told the other devices about: id → deletedAt.
 const tombstones = createStore('reader-deleted', 'deleted');
+// Folders and the "reading now" list: one small record, kept and synced whole.
+const shelvesStore = createStore('reader-shelves', 'shelves');
+const SHELVES_KEY = 'shelves';
 
 const DEVICE_KEY = 'reader.deviceId';
 /** Bumped when covers are found in a new way, so books added before get theirs too. */
@@ -76,6 +80,9 @@ export async function addBook(picked: File): Promise<BookRecord> {
  */
 export async function removeBook(id: string, { remember = true } = {}): Promise<void> {
   forgetPageCounts(id);
+  await changeShelves((shelves) => {
+    delete shelves.books[id];
+  });
   await Promise.all([
     del(id, records),
     del(id, files),
@@ -137,4 +144,84 @@ export function refreshCovers(): Promise<boolean> {
     return changed;
   })();
   return coversRefresh;
+}
+
+/* ---------- Folders and "reading now" ---------- */
+
+export async function getShelves(): Promise<Shelves> {
+  return parseShelves(await get(SHELVES_KEY, shelvesStore));
+}
+
+/** Changes are queued, so two made at once do not undo each other. */
+let shelvesQueue: Promise<unknown> = Promise.resolve();
+
+function changeShelves(change: (shelves: Shelves) => void): Promise<Shelves> {
+  const next = shelvesQueue.then(async () => {
+    const shelves = await getShelves();
+    change(shelves);
+    await set(SHELVES_KEY, shelves, shelvesStore);
+    return shelves;
+  });
+  shelvesQueue = next.catch(() => undefined);
+  return next;
+}
+
+/**
+ * Takes in an arrangement from sync: merged with what is here now rather than
+ * written over it, so a change made while sync was running is not lost.
+ */
+export async function saveShelves(incoming: Shelves): Promise<void> {
+  const ids = new Set((await listBooks()).map((book) => book.id));
+  await changeShelves((shelves) => {
+    const merged = mergeShelves(shelves, incoming);
+    shelves.folders = merged.folders;
+    shelves.books = Object.fromEntries(Object.entries(merged.books).filter(([id]) => ids.has(id)));
+  });
+}
+
+export async function setReading(bookId: string, reading: boolean): Promise<void> {
+  await changeShelves((shelves) => {
+    const { reading: _was, ...rest } = shelves.books[bookId] ?? {};
+    shelves.books[bookId] = { ...rest, ...(reading ? { reading: true } : {}), updatedAt: Date.now() };
+  });
+}
+
+/** Puts books into a folder, or out of any with `folderId` undefined. */
+export async function moveToFolder(bookIds: readonly string[], folderId: string | undefined): Promise<void> {
+  await changeShelves((shelves) => {
+    for (const id of bookIds) {
+      const { folder: _was, ...rest } = shelves.books[id] ?? {};
+      shelves.books[id] = { ...rest, ...(folderId ? { folder: folderId } : {}), updatedAt: Date.now() };
+    }
+  });
+}
+
+export async function createFolder(name: string): Promise<Folder> {
+  const folder: Folder = { id: crypto.randomUUID(), name: name.trim(), updatedAt: Date.now() };
+  await changeShelves((shelves) => {
+    shelves.folders[folder.id] = folder;
+  });
+  return folder;
+}
+
+export async function renameFolder(id: string, name: string): Promise<void> {
+  await changeShelves((shelves) => {
+    const folder = shelves.folders[id];
+    if (folder) shelves.folders[id] = { ...folder, name: name.trim(), updatedAt: Date.now() };
+  });
+}
+
+/** Deletes a folder; its books stay in the library, outside any folder. */
+export async function deleteFolder(id: string): Promise<void> {
+  await changeShelves((shelves) => {
+    const folder = shelves.folders[id];
+    if (!folder) return;
+    const now = Date.now();
+    shelves.folders[id] = { id, name: folder.name, updatedAt: now, deleted: true };
+    for (const [bookId, shelving] of Object.entries(shelves.books)) {
+      if (shelving.folder !== id) continue;
+      const { folder: _was, ...rest } = shelving;
+      shelves.books[bookId] = { ...rest, updatedAt: now };
+    }
+  });
 }

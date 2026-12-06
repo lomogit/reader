@@ -2,6 +2,8 @@ import { useSyncExternalStore } from 'react';
 import {
   addBook,
   clearTombstone,
+  getShelves,
+  saveShelves,
   getBookFile,
   listBooks,
   listPositions,
@@ -57,6 +59,8 @@ const local: LocalLibrary = {
   savePosition,
   listTombstones,
   clearTombstone,
+  getShelves,
+  saveShelves,
 };
 
 let snapshot: SyncSnapshot = {
