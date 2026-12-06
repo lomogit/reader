@@ -1,4 +1,5 @@
 import { newerPosition } from '../core/position';
+import { canonical, isEmpty, mergeShelves, parseShelves, pruneShelves, type Shelves } from '../core/shelves';
 import type { BookRecord, ReadingPosition } from '../core/types';
 import { NotFoundError, type RemoteFile, type SyncProvider } from './SyncProvider';
 
@@ -15,11 +16,17 @@ export interface LocalLibrary {
   /** Books the user deleted here that the remote has not been told about: id → deletedAt. */
   listTombstones(): Promise<Record<string, number>>;
   clearTombstone(id: string): Promise<void>;
+  /** Folders and the "reading now" list. */
+  getShelves(): Promise<Shelves>;
+  /** Takes in the merged arrangement (merging it again with any change made meanwhile). */
+  saveShelves(shelves: Shelves): Promise<void>;
 }
 
 /** What this device last knew about each remote position, so unchanged ones are not read again. */
 export interface SyncState {
   positions: Record<string, { revision: string; updatedAt: number }>;
+  /** The remote arrangement as last seen: its revision, and its content in canonical form. */
+  shelves?: { revision: string; content: string };
 }
 
 export interface SyncResult {
@@ -28,11 +35,14 @@ export interface SyncResult {
   removed: number;
   positionsPulled: number;
   positionsPushed: number;
+  /** Whether folders or "reading now" changed here because of another device. */
+  shelvesPulled: boolean;
 }
 
 type RemoteRecord = Omit<BookRecord, 'cover'>;
 
 const RECORD = 'record.json';
+const SHELVES = 'shelves.json';
 
 export const remotePaths = {
   bookDir: (id: string) => `books/${id}/`,
@@ -40,6 +50,7 @@ export const remotePaths = {
   record: (id: string) => `books/${id}/${RECORD}`,
   position: (id: string) => `positions/${id}.json`,
   tombstone: (id: string) => `deleted/${id}.json`,
+  shelves: SHELVES,
 };
 
 /** A file name that is valid on every file system and never collides with the record. */
@@ -52,11 +63,16 @@ interface RemoteIndex {
   books: Map<string, { record?: RemoteFile; file?: RemoteFile; all: RemoteFile[] }>;
   positions: Map<string, RemoteFile>;
   tombstones: Map<string, RemoteFile>;
+  shelves?: RemoteFile;
 }
 
 function indexRemote(files: RemoteFile[]): RemoteIndex {
   const index: RemoteIndex = { books: new Map(), positions: new Map(), tombstones: new Map() };
   for (const file of files) {
+    if (file.path === SHELVES) {
+      index.shelves = file;
+      continue;
+    }
     const book = /^books\/([^/]+)\/(.+)$/.exec(file.path);
     if (book?.[1] && book[2]) {
       const entry = index.books.get(book[1]) ?? { all: [] };
@@ -101,7 +117,7 @@ async function removeRemoteBook(provider: SyncProvider, remote: RemoteIndex, id:
  * so whatever finished before an error is not repeated.
  */
 export async function syncLibrary(provider: SyncProvider, local: LocalLibrary, state: SyncState): Promise<SyncResult> {
-  const result: SyncResult = { uploaded: 0, downloaded: 0, removed: 0, positionsPulled: 0, positionsPushed: 0 };
+  const result: SyncResult = { uploaded: 0, downloaded: 0, removed: 0, positionsPulled: 0, positionsPushed: 0, shelvesPulled: false };
   const remote = indexRemote(await provider.list(''));
 
   // 1. Books deleted here: tell the remote, unless another device added the book again since.
@@ -200,7 +216,48 @@ export async function syncLibrary(provider: SyncProvider, local: LocalLibrary, s
     }
   }
 
+  // 6. Folders and "reading now": each entry's later change wins on both sides.
+  const remoteIds = [...remote.books.keys()].filter((id) => !remote.tombstones.has(id));
+  result.shelvesPulled = await syncShelves(provider, local, state, remote.shelves, new Set([...have, ...remoteIds]));
+
   return result;
+}
+
+async function syncShelves(
+  provider: SyncProvider,
+  local: LocalLibrary,
+  state: SyncState,
+  remoteFile: RemoteFile | undefined,
+  bookIds: ReadonlySet<string>,
+): Promise<boolean> {
+  const mine = await local.getShelves();
+  // Read the remote one only if it changed since last time: if not, this device took it in then.
+  let theirs: string | undefined;
+  let merged = mine;
+  if (remoteFile && remoteFile.revision !== state.shelves?.revision) {
+    try {
+      const read = parseShelves(await readJson<unknown>(provider, remoteFile.path));
+      theirs = canonical(read);
+      merged = mergeShelves(mine, read);
+    } catch (error) {
+      if (!(error instanceof NotFoundError)) throw error;
+      remoteFile = undefined;
+    }
+  } else if (remoteFile) {
+    theirs = state.shelves?.content;
+  }
+  merged = pruneShelves(merged, bookIds);
+
+  const pulled = canonical(merged) !== canonical(mine);
+  if (pulled) await local.saveShelves(merged);
+  const content = canonical(merged);
+  if (content !== theirs && !(isEmpty(merged) && !remoteFile)) {
+    await writeJson(provider, SHELVES, merged);
+    state.shelves = { revision: '', content };
+  } else if (remoteFile && theirs !== undefined) {
+    state.shelves = { revision: remoteFile.revision, content: theirs };
+  }
+  return pulled;
 }
 
 /** The remote position of one book, or undefined when there is none. */

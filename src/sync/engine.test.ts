@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { bookIdOf } from '../core/bookId';
+import { emptyShelves, mergeShelves, type Shelves } from '../core/shelves';
 import type { BookRecord, ReadingPosition } from '../core/types';
 import { readRemotePosition, syncLibrary, type LocalLibrary, type SyncState } from './engine';
 import { NotFoundError, type RemoteFile, type SyncProvider } from './SyncProvider';
@@ -46,6 +47,7 @@ class Device implements LocalLibrary {
   books = new Map<string, { record: BookRecord; file: Blob }>();
   positions = new Map<string, ReadingPosition>();
   tombstones = new Map<string, number>();
+  shelves: Shelves = emptyShelves();
   state: SyncState = { positions: {} };
 
   constructor(
@@ -63,6 +65,7 @@ class Device implements LocalLibrary {
   delete(id: string) {
     this.books.delete(id);
     this.positions.delete(id);
+    delete this.shelves.books[id];
     this.tombstones.set(id, ++this.clock.now);
   }
   sync(provider: SyncProvider) {
@@ -93,6 +96,7 @@ class Device implements LocalLibrary {
   async removeBook(id: string) {
     this.books.delete(id);
     this.positions.delete(id);
+    delete this.shelves.books[id];
   }
   async listPositions() {
     return Object.fromEntries(this.positions);
@@ -105,6 +109,13 @@ class Device implements LocalLibrary {
   }
   async clearTombstone(id: string) {
     this.tombstones.delete(id);
+  }
+  async getShelves() {
+    return structuredClone(this.shelves);
+  }
+  async saveShelves(shelves: Shelves) {
+    const merged = mergeShelves(this.shelves, shelves);
+    this.shelves = { folders: merged.folders, books: Object.fromEntries(Object.entries(merged.books).filter(([id]) => this.books.has(id))) };
   }
 }
 
@@ -162,13 +173,47 @@ describe('syncLibrary', () => {
     expect((await readRemotePosition(remote, id))?.cfi).toBe('newer');
   });
 
+  it('carries folders and "reading now" both ways, the later change winning', async () => {
+    const a = await pc.add('a.epub', 'a');
+    const b = await pc.add('b.epub', 'b');
+    pc.shelves = {
+      folders: { f: { id: 'f', name: 'Класика', updatedAt: ++pc.clock.now } },
+      books: { [a]: { folder: 'f', updatedAt: pc.clock.now }, [b]: { reading: true, updatedAt: pc.clock.now } },
+    };
+    await pc.sync(remote);
+    expect((await phone.sync(remote)).shelvesPulled).toBe(true);
+    expect(phone.shelves).toEqual(pc.shelves);
+
+    // The phone takes the book out of "reading now"; the PC renames the folder.
+    phone.shelves.books[b] = { updatedAt: ++phone.clock.now };
+    pc.shelves.folders.f = { id: 'f', name: 'Улюблене', updatedAt: ++pc.clock.now };
+    await phone.sync(remote);
+    await pc.sync(remote);
+    await phone.sync(remote);
+    expect(pc.shelves.books[b]?.reading).toBeUndefined();
+    expect(phone.shelves.folders.f?.name).toBe('Улюблене');
+    expect(phone.shelves).toEqual(pc.shelves);
+  });
+
+  it('forgets the arrangement of a deleted book', async () => {
+    const a = await pc.add('a.epub', 'a');
+    pc.shelves.books[a] = { reading: true, updatedAt: ++pc.clock.now };
+    await pc.sync(remote);
+    await phone.sync(remote);
+    phone.delete(a);
+    await phone.sync(remote);
+    await pc.sync(remote);
+    expect(pc.shelves.books[a]).toBeUndefined();
+    expect(JSON.parse(await remote.files.get('shelves.json')!.data.text()).books).toEqual({});
+  });
+
   it('reads nothing on a sync with no changes', async () => {
     const id = await pc.add('book.epub', 'x');
     pc.read(id, 'cfi');
     await pc.sync(remote);
     await pc.sync(remote); // learns the revision of its own write
     remote.reads = [];
-    expect(await pc.sync(remote)).toEqual({ uploaded: 0, downloaded: 0, removed: 0, positionsPulled: 0, positionsPushed: 0 });
+    expect(await pc.sync(remote)).toEqual({ uploaded: 0, downloaded: 0, removed: 0, positionsPulled: 0, positionsPushed: 0, shelvesPulled: false });
     expect(remote.reads).toEqual([]);
   });
 

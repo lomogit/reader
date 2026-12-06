@@ -29,7 +29,7 @@ vi.mock('./engine', () => ({
 }));
 vi.mock('../core/library', () =>
   Object.fromEntries(
-    ['listBooks', 'getBookFile', 'addBook', 'removeBook', 'listPositions', 'savePosition', 'listTombstones', 'clearTombstone'].map(
+    ['listBooks', 'getBookFile', 'addBook', 'removeBook', 'listPositions', 'savePosition', 'listTombstones', 'clearTombstone', 'getShelves', 'saveShelves'].map(
       (name) => [name, vi.fn()],
     ),
   ),

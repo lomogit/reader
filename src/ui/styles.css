@@ -142,9 +142,15 @@ button:disabled {
   font-size: 18px;
 }
 
-.icon-button:hover:not(:disabled),
 .icon-button.is-active {
   background: var(--line);
+}
+
+/* On a touch screen a tapped button would stay "hovered" until the next tap elsewhere. */
+@media (hover: hover) {
+  .icon-button:hover:not(:disabled) {
+    background: var(--line);
+  }
 }
 
 /* ---------- Бібліотека ---------- */
@@ -172,12 +178,6 @@ button:disabled {
 .library__header h1 {
   margin: 0;
   font-size: 26px;
-}
-
-.version {
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--muted);
 }
 
 .notice {
@@ -300,31 +300,138 @@ button:disabled {
   background: var(--accent);
 }
 
-.card__remove {
+.card__meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.card__menu {
   position: absolute;
   top: 6px;
   right: 6px;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
   border-radius: 50%;
   border: 0;
+  padding: 0;
   background: rgb(0 0 0 / 0.55);
   color: #fff;
-  font-size: 18px;
-  line-height: 1;
   opacity: 0;
   transition: opacity 0.15s;
 }
 
-.card:hover .card__remove,
-.card__remove:focus-visible {
+.card__menu svg {
+  width: 20px;
+  height: 20px;
+}
+
+.card:hover .card__menu,
+.card__menu:focus-visible {
   opacity: 1;
 }
 
 @media (hover: none) {
-  .card__remove {
+  .card__menu {
     opacity: 1;
   }
+}
+
+.card--folder .card__cover {
+  position: relative;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.card--folder .card__cover svg {
+  width: 45%;
+  height: auto;
+}
+
+.card--folder.is-over .card__cover {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.card__count {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  min-width: 26px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 20px;
+}
+
+.toolbar__folder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-width: 0;
+}
+
+.toolbar__folder h2 {
+  margin: 0;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.toolbar__sort {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.link-button.link-button--danger {
+  color: var(--danger);
+}
+
+.shelf-group + .shelf-group {
+  margin-top: 32px;
+}
+
+.shelf-group__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: 17px;
+}
+
+.shelf-group__title svg {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+}
+
+.empty-folder {
+  text-align: center;
+  padding: 40px 16px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ---------- Читання ---------- */
@@ -669,13 +776,6 @@ button:disabled {
 
 /* ---------- Синхронізація ---------- */
 
-.library__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: flex-end;
-}
-
 .sync-button {
   display: inline-flex;
   align-items: center;
@@ -993,27 +1093,15 @@ button:disabled {
 
 /* ---------- Мова ---------- */
 
-.language {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-.language__icon {
-  position: absolute;
-  left: 10px;
-  font-size: 14px;
-  pointer-events: none;
-}
-
-.language select {
+.app-menu__language select,
+.select select {
   appearance: none;
   font: inherit;
   color: inherit;
   border: 1px solid var(--line);
   background: var(--surface);
   border-radius: 8px;
-  padding: 8px 28px 8px 32px;
+  padding: 8px 28px 8px 12px;
   cursor: pointer;
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
     linear-gradient(135deg, var(--muted) 50%, transparent 50%);
@@ -1024,26 +1112,13 @@ button:disabled {
   background-repeat: no-repeat;
 }
 
-.language select:focus-visible {
+.app-menu__language select:focus-visible,
+.select select:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 
-/* On a phone the title gets its own line and the actions a full row under it. */
-@media (max-width: 560px) {
-  .library__header {
-    flex-wrap: wrap;
-  }
 
-  .library__actions {
-    width: 100%;
-    justify-content: flex-start;
-  }
-
-  .library__actions .button--primary {
-    margin-left: auto;
-  }
-}
 
 /* ---------- Читання вголос ---------- */
 
@@ -1107,4 +1182,218 @@ button:disabled {
 
 .speech__play {
   color: var(--accent);
+}
+
+/* ---------- Дії з книжкою, назва папки ---------- */
+
+.dialog__title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.dialog--small {
+  width: min(400px, calc(100vw - 32px));
+}
+
+.dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  margin: 12px 0;
+}
+
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  padding: 12px 10px;
+  text-align: left;
+}
+
+.menu__item:hover {
+  background: var(--line);
+}
+
+.menu__item svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+
+.menu__item--danger {
+  color: var(--danger);
+}
+
+.menu__heading {
+  margin: 8px 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.option--compact {
+  align-items: center;
+  padding: 10px 14px;
+}
+
+.option--compact .option__radio {
+  margin-top: 0;
+}
+
+.option__plus {
+  flex: none;
+  width: 18px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.field input {
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 10px 12px;
+}
+
+.field input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.menu__icon {
+  flex: none;
+  width: 20px;
+  font-size: 22px;
+  line-height: 1;
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .toolbar__sort {
+    margin-left: 0;
+  }
+}
+
+/* ---------- Меню бібліотеки ---------- */
+
+.app-menu {
+  position: relative;
+}
+
+.app-menu__toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.app-menu__toggle svg {
+  width: 24px;
+  height: 24px;
+}
+
+.app-menu__badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1s ease-in-out infinite alternate;
+}
+
+.app-menu__badge.is-warn {
+  background: var(--danger);
+  animation: none;
+}
+
+.app-menu__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+
+.app-menu__panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 21;
+  width: min(300px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow), 0 10px 30px rgb(0 0 0 / 0.18);
+}
+
+.app-menu__add {
+  margin-bottom: 6px;
+  padding: 10px 14px;
+}
+
+.app-menu__icon {
+  flex: none;
+  width: 20px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+}
+
+.app-menu__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.app-menu__hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.app-menu__language {
+  cursor: pointer;
+}
+
+.app-menu__language select {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-menu__version {
+  margin: 6px 10px 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
 }

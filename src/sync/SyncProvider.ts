@@ -11,6 +11,7 @@
  *   books/<bookId>/record.json     its BookRecord without the cover
  *   positions/<bookId>.json        the latest ReadingPosition
  *   deleted/<bookId>.json          { deletedAt }: the book was removed on some device
+ *   shelves.json                   folders and "reading now" (see core/shelves.ts)
  */
 export interface SyncProvider {
   /** Stable id stored in settings, e.g. 'google-drive'. */

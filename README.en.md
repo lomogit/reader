@@ -12,7 +12,10 @@ device, and the place where you stopped moves between your computer and your pho
 ## Features
 
 - **Formats:** EPUB, FB2 (also zipped: FBZ, FB2.ZIP), MOBI, AZW and AZW3, CBZ (comics), TXT (any encoding; chapters are found by their names) and DOCX (Word: headings, footnotes, pictures).
-- **A library** with covers, authors and how much you have read.
+- **A library** with covers, authors, format, size and how much you have read.
+  Sort by date added, title, author (by surname), size or format. Books you are reading
+  go to the top under “Reading now”, the rest into folders of your own. Folders and
+  “Reading now” sync between devices along with the books.
 - **Pages or scrolling.** Page numbers count the whole book.
 - **Contents** and a position slider.
 - **Text settings:**
