@@ -1,6 +1,6 @@
-/** Ukrainian: the source dictionary. Every other language must have the same keys (see Messages). */
-export const uk = {
-  /** For dates and numbers (Intl). */
+import type { Messages } from './en';
+
+export const uk: Messages = {
   locale: 'uk-UA',
   appName: 'Читалка',
   language: 'Мова',
@@ -72,11 +72,9 @@ export const uk = {
     brightnessSystem: 'Яскравість як у системі',
     position: 'Позиція в книзі',
     untitled: 'Без назви',
-    /** {percent} is shown in bold. */
     offer: 'На іншому пристрої ви дочитали до {percent} ({when}).',
     goThere: 'Перейти туди',
     stayHere: 'Залишитися тут',
-    /** Read out for the page counter; {total} starts with "~" while it is an estimate. */
     pageOf: (current: number, total: string) => `Сторінка ${current} з ${total}`,
     pagesEstimated: 'Загальна кількість сторінок приблизна й уточнюється, коли розділи відкриваються.',
     returnBack: 'Повернутися',
@@ -196,5 +194,3 @@ export const uk = {
     update: 'Оновити',
   },
 };
-
-export type Messages = typeof uk;

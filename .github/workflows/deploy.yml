@@ -1,11 +1,11 @@
-# Публікація Читалки на GitHub Pages: кожен push у main збирає і викладає застосунок.
+# Publishes Chytalka on GitHub Pages: every push to main builds and deploys the app.
 #
-# Один раз у репозиторії на GitHub:
-#   Settings → Pages → Source: «GitHub Actions».
-#   Для Google Диска: Settings → Secrets and variables → Actions → Variables →
-#     New variable GOOGLE_CLIENT_ID (той самий Client ID, що в .env.local).
-#   А в Google Cloud додайте адресу https://<логін>.github.io до «Authorized JavaScript origins».
-name: Публікація
+# Once, in the repository on GitHub:
+#   Settings → Pages → Source: "GitHub Actions".
+#   For Google Drive: Settings → Secrets and variables → Actions → Variables →
+#     New variable GOOGLE_CLIENT_ID (the same Client ID as in .env.local).
+#   And in Google Cloud add https://<login>.github.io to "Authorized JavaScript origins".
+name: Deploy
 
 on:
   push:

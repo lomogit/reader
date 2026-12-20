@@ -100,7 +100,7 @@ export function Library({ onOpen }: Props) {
     return onLibraryChanged(() => void refresh());
   }, [refresh]);
 
-  // Books shared to the installed app from another Android app ("Поділитися → Читалка").
+  // Books shared to the installed app from another Android app ("Share → Reader").
   useEffect(() => {
     void takeSharedFiles().then((files) => {
       if (files.length) void addFiles(files);

@@ -19,7 +19,7 @@ function serviceWorker(): Plugin {
     // After Vite's own plugins, so index.html is already in the bundle.
     enforce: 'post',
     generateBundle(_options, bundle) {
-      if (!bundle['index.html']) this.error('index.html ще не в збірці: service worker не зміг би відкрити застосунок без мережі');
+      if (!bundle['index.html']) this.error('index.html is not in the build yet: the service worker could not open the app offline');
       const publicFiles = readdirSync(new URL('./public', import.meta.url));
       const files = [...new Set([...Object.keys(bundle), ...publicFiles])]
         .filter((file) => !file.endsWith('.map') && file !== 'sw.js')

@@ -1,9 +1,9 @@
 {
   "id": "./",
-  "name": "Читалка",
-  "short_name": "Читалка",
-  "description": "Читання електронних книжок: почніть на комп’ютері, продовжуйте на телефоні.",
-  "lang": "uk",
+  "name": "Reader",
+  "short_name": "Reader",
+  "description": "Read e-books: start on your computer, carry on on your phone.",
+  "lang": "en",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",

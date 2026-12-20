@@ -1,6 +1,6 @@
-import type { Messages } from './uk';
-
-export const en: Messages = {
+/** English: the source dictionary, built into the app. Every other language must have the same keys (see Messages). */
+export const en = {
+  /** For dates and numbers (Intl). */
   locale: 'en-GB',
   appName: 'Reader',
   language: 'Language',
@@ -9,20 +9,20 @@ export const en: Messages = {
     install: 'Install',
     installHint: 'Install as an app on this device',
     menu: 'Menu',
-    version: (version) => `Version ${version}`,
+    version: (version: string) => `Version ${version}`,
     sync: 'Sync',
     addBook: '+ Add book',
     adding: 'Adding…',
     emptyTitle: 'Your library is empty',
     emptyText: 'Add a book with the button above or drop a file here.',
     formats: 'EPUB, FB2, MOBI, AZW3, CBZ, TXT and DOCX are supported.',
-    openFailed: (name) => `Could not open “${name}”: the format is not supported or the file is damaged.`,
-    confirmRemove: (title) => `Remove “${title}” from the library? Its reading position will be removed too.`,
-    open: (title) => `Open “${title}”`,
-    remove: (title) => `Remove “${title}”`,
+    openFailed: (name: string) => `Could not open “${name}”: the format is not supported or the file is damaged.`,
+    confirmRemove: (title: string) => `Remove “${title}” from the library? Its reading position will be removed too.`,
+    open: (title: string) => `Open “${title}”`,
+    remove: (title: string) => `Remove “${title}”`,
     removeShort: 'Remove',
     notStarted: 'Not started',
-    progress: (percent) => `${percent}% read`,
+    progress: (percent: number) => `${percent}% read`,
     sort: 'Sort',
     sorts: { added: 'Recently added', title: 'By title', author: 'By author', size: 'By size', format: 'By format' },
     reverse: 'Reverse order',
@@ -33,11 +33,11 @@ export const en: Messages = {
     folderName: 'Folder name',
     renameFolder: 'Rename',
     deleteFolder: 'Delete folder',
-    confirmDeleteFolder: (name) => `Delete the folder “${name}”? The books in it stay in the library.`,
-    openFolder: (name) => `Open the folder “${name}”`,
+    confirmDeleteFolder: (name: string) => `Delete the folder “${name}”? The books in it stay in the library.`,
+    openFolder: (name: string) => `Open the folder “${name}”`,
     allBooks: 'All books',
     emptyFolder: 'This folder is empty. Add a book with the button at the top or from a book’s ⋯ menu.',
-    actions: (title) => `Actions for “${title}”`,
+    actions: (title: string) => `Actions for “${title}”`,
     actionsShort: 'Actions',
     addToReading: 'Add to “Reading now”',
     removeFromReading: 'Remove from “Reading now”',
@@ -72,9 +72,11 @@ export const en: Messages = {
     brightnessSystem: 'Use system brightness',
     position: 'Position in the book',
     untitled: 'Untitled',
+    /** {percent} is shown in bold. */
     offer: 'On another device you read up to {percent} ({when}).',
     goThere: 'Go there',
     stayHere: 'Stay here',
+    /** Read out for the page counter; {total} starts with "~" while it is an estimate. */
     pageOf: (current: number, total: string) => `Page ${current} of ${total}`,
     pagesEstimated: 'The total is approximate and gets more exact as chapters are opened.',
     returnBack: 'Go back',
@@ -152,7 +154,7 @@ export const en: Messages = {
     },
     googleShort: 'Google Drive',
     folderShort: 'Folder',
-    folderNamed: (name) => `Folder “${name}”`,
+    folderNamed: (name: string) => `Folder “${name}”`,
     reconnectFolder: 'Allow access to the folder',
     reconnectGoogle: 'Sign in to Google again',
     reconnectFolderShort: 'Allow access',
@@ -164,11 +166,11 @@ export const en: Messages = {
       syncing: 'Syncing…',
       needsAuthFolder: 'The browser asks to allow access to the folder again',
       needsAuthGoogle: 'The Google session has ended — sign in again',
-      error: (message) => `Error: ${message}`,
+      error: (message: string) => `Error: ${message}`,
       connected: 'Connected',
-      synced: (when) => `Synced ${when}`,
+      synced: (when: string) => `Synced ${when}`,
     },
-    today: (time) => `today at ${time}`,
+    today: (time: string) => `today at ${time}`,
     errors: {
       'google-not-configured': 'Signing in with Google is not available here yet',
       'google-not-registered': 'Google did not recognise this app: its signing key is not registered in Google Cloud',
@@ -194,3 +196,5 @@ export const en: Messages = {
     update: 'Update',
   },
 };
+
+export type Messages = typeof en;

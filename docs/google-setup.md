@@ -1,103 +1,106 @@
-# Вхід через Google: одноразове налаштування
+**English** · [Українська](google-setup.uk.md)
 
-Це робить лише автор застосунку, один раз. Користувачі нічого з цього не бачать:
-вони обирають «Google Диск» і входять у свій обліковий запис.
+# Google sign-in: one-time setup
 
-> **Уже зроблено 5 грудня 2026:** проєкт `chytalka` в Google Cloud, статус
-> «In production», клієнти «Читалка — сайт», «Читалка — Android (реліз)» і
-> «Читалка — Android (debug)» (для debug-ключа комп’ютера, де збирався APK), змінна
-> `GOOGLE_CLIENT_ID` на GitHub. Ця інструкція — на випадок, якщо доведеться повторити
-> чи додати ще один комп’ютер для розробки.
+Only the app's author does this, once. Users see none of it: they choose
+"Google Drive" and sign in to their own account.
 
-Google мусить знати застосунок, інакше не пустить у ньому до Диска. Для цього в
-Google Cloud створюється проєкт із двома «клієнтами»: для сайту і для Android-застосунку.
-Це безкоштовно.
+> **Already done on 5 December 2026:** the `chytalka` project in Google Cloud, status
+> "In production", the clients "Читалка — сайт", "Читалка — Android (реліз)" and
+> "Читалка — Android (debug)" (for the debug key of the computer the APK was built on),
+> and the `GOOGLE_CLIENT_ID` variable on GitHub. This guide is for when it has to be
+> done again, or another development computer has to be added.
 
-Застосунок просить лише доступ `drive.appdata`: окрему приховану папку на Диску
-користувача. Решту файлів він не бачить. Google відносить цей доступ до
-нечутливих, тож окрема перевірка застосунку від Google зазвичай не потрібна.
+Google has to know the app, or it will not let the app into Drive. For that, a
+project with two "clients" is created in Google Cloud: one for the website and one
+for the Android app. It is free.
 
-## 1. Проєкт
+The app asks only for `drive.appdata` access: a separate hidden folder on the user's
+Drive. It cannot see the rest of their files. Google counts this access as
+non-sensitive, so a separate verification of the app by Google is usually not needed.
 
-1. Відкрийте <https://console.cloud.google.com/> і створіть проєкт, наприклад «Читалка».
-2. «APIs & Services» → «Library» → знайдіть **Google Drive API** → «Enable».
+## 1. The project
 
-## 2. Опис застосунку (екран згоди)
+1. Open <https://console.cloud.google.com/> and create a project, for example "Chytalka".
+2. "APIs & Services" → "Library" → find **Google Drive API** → "Enable".
 
-Меню «Google Auth Platform» (у старішому вигляді консолі це «OAuth consent screen»).
+## 2. The app's description (consent screen)
 
-1. **Branding**: назва «Читалка», ваша пошта для підтримки й для зв’язку.
-   Для публікації Google вимагає ще:
+The "Google Auth Platform" menu ("OAuth consent screen" in older versions of the console).
+
+1. **Branding**: the name "Читалка", your email for support and for contact.
+   To publish, Google also requires:
    - Application home page: `https://lomogit.github.io/reader/`
    - Application privacy policy link: `https://lomogit.github.io/reader/privacy.html`
    - Authorized domains: `lomogit.github.io`
 
-   Логотип не завантажуйте: з ним Google вимагатиме перевірку застосунку.
-2. **Audience**: тип **External**.
-   - Поки статус «Testing», увійти можуть лише облікові записи зі списку «Test users»,
-     а вхід злітає щотижня. Для перевірки цього досить.
-   - Щоб входити міг будь-хто, натисніть **Publish app** («In production»).
-3. **Data Access** → «Add or remove scopes» → позначте
-   `https://www.googleapis.com/auth/drive.appdata` → «Update» → «Save».
+   Do not upload a logo: with one, Google will require the app to be verified.
+2. **Audience**: type **External**.
+   - While the status is "Testing", only the accounts in the "Test users" list can
+     sign in, and the sign-in expires every week. That is enough for trying it out.
+   - For anyone to be able to sign in, press **Publish app** ("In production").
+3. **Data Access** → "Add or remove scopes" → tick
+   `https://www.googleapis.com/auth/drive.appdata` → "Update" → "Save".
 
-## 3. Клієнт для сайту
+## 3. The client for the website
 
-«Clients» (або «Credentials» → «Create credentials» → «OAuth client ID»):
+"Clients" (or "Credentials" → "Create credentials" → "OAuth client ID"):
 
-1. Тип **Web application**.
-2. «Authorized JavaScript origins»:
+1. Type **Web application**.
+2. "Authorized JavaScript origins":
    - `https://lomogit.github.io`
-   - `http://localhost:5183` (для розробки)
-3. Скопіюйте **Client ID** (закінчується на `.apps.googleusercontent.com`).
-4. На GitHub: репозиторій → Settings → Secrets and variables → Actions → вкладка
-   **Variables** → «New repository variable»: назва `GOOGLE_CLIENT_ID`, значення
-   цей Client ID. Наступна публікація сайту вже матиме вхід через Google.
-5. Для розробки на комп’ютері: скопіюйте `.env.example` у `.env.local` і вставте
-   той самий Client ID.
+   - `http://localhost:5183` (for development)
+3. Copy the **Client ID** (it ends in `.apps.googleusercontent.com`).
+4. On GitHub: the repository → Settings → Secrets and variables → Actions → the
+   **Variables** tab → "New repository variable": name `GOOGLE_CLIENT_ID`, value
+   this Client ID. The next publication of the site will have Google sign-in.
+5. For development on your computer: copy `.env.example` to `.env.local` and put
+   the same Client ID there.
 
-## 4. Клієнт для Android-застосунку
+## 4. The client for the Android app
 
-Тут жодного ключа в застосунок не вписується: Google впізнає його за назвою пакета
-й відбитком ключа, яким підписано APK.
+No key is written into the app here: Google recognises it by its package name and
+the fingerprint of the key the APK is signed with.
 
-1. «Clients» → «Create client» → тип **Android**.
+1. "Clients" → "Create client" → type **Android**.
 2. Package name: `io.github.lomogit.reader`
-3. SHA-1 certificate fingerprint релізного ключа:
+3. SHA-1 certificate fingerprint of the release key:
 
    ```
    2E:AA:D4:83:86:89:83:F3:65:14:65:61:B2:DD:86:79:74:55:58:FD
    ```
 
-4. Щоб вхід працював і в debug-збірках з Android Studio, створіть ще одного
-   Android-клієнта з тією самою назвою пакета й відбитком debug-ключа цього комп’ютера:
+4. For sign-in to work in debug builds from Android Studio as well, create one more
+   Android client with the same package name and the fingerprint of this computer's
+   debug key:
 
    ```powershell
    keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -storepass android -alias androiddebugkey
    ```
 
-   Потрібен рядок `SHA1:`.
+   You need the `SHA1:` line.
 
-Якщо застосунок пише «Google не впізнав цей застосунок», то назва пакета чи SHA-1
-не збігаються з тими, що в Google Cloud. Нові записи там можуть почати діяти лише
-за кілька хвилин.
+If the app says that Google did not recognise it, the package name or the SHA-1 do
+not match the ones in Google Cloud. New entries there may take a few minutes to
+start working.
 
-## 5. Ключ підпису APK
+## 5. The APK signing key
 
-Усі версії APK підписуються одним і тим самим ключем. Інакше Android не оновить
-встановлений застосунок, а Google перестане його впізнавати.
+Every version of the APK is signed with one and the same key. Otherwise Android will
+not update the installed app, and Google will stop recognising it.
 
-- Локально ключ лежить у `android/release.jks`, паролі в `android/keystore.properties`.
-  Обидва файли не потрапляють у git. **Збережіть їх копію в надійному місці:**
-  загублений ключ не відновити, і тоді застосунок доведеться перевстановлювати
-  з нуля під новим ключем.
-- Для збірки на GitHub ключ лежить у секретах репозиторію (Settings → Secrets and
+- Locally the key is in `android/release.jks`, the passwords in `android/keystore.properties`.
+  Neither file goes into git. **Keep a copy of them somewhere safe:** a lost key
+  cannot be recovered, and the app would then have to be reinstalled from scratch
+  under a new key.
+- For builds on GitHub the key is in the repository's secrets (Settings → Secrets and
   variables → Actions → **Secrets**):
 
-  | Секрет | Значення |
+  | Secret | Value |
   | --- | --- |
-  | `ANDROID_KEYSTORE_BASE64` | файл `release.jks`, закодований у base64 |
-  | `ANDROID_STORE_PASSWORD` | `storePassword` з `keystore.properties` |
-  | `ANDROID_KEY_ALIAS` | `keyAlias` з `keystore.properties` |
-  | `ANDROID_KEY_PASSWORD` | `keyPassword` з `keystore.properties` |
+  | `ANDROID_KEYSTORE_BASE64` | the `release.jks` file, base64-encoded |
+  | `ANDROID_STORE_PASSWORD` | `storePassword` from `keystore.properties` |
+  | `ANDROID_KEY_ALIAS` | `keyAlias` from `keystore.properties` |
+  | `ANDROID_KEY_PASSWORD` | `keyPassword` from `keystore.properties` |
 
-  Після цього кожна нова версія в `package.json` дає реліз на GitHub з готовим APK.
+  After that, every new version in `package.json` makes a GitHub release with a ready APK.

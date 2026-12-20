@@ -1,14 +1,15 @@
 import { useSyncExternalStore } from 'react';
-import { uk, type Messages } from './uk';
+import { en, type Messages } from './en';
 
 export type { Messages };
 
 /**
- * The languages offered, each named in itself. Ukrainian is built in; every other
+ * The languages offered, each named in itself. English is built in; every other
  * one is its own file here (src/i18n/<code>.ts exporting `<code>`), loaded when chosen.
  * Adding a language is that file and a line in this list. Russian is not offered.
  */
 export const LANGUAGES = [
+  { code: 'en', name: 'English' },
   { code: 'uk', name: 'Українська' },
   { code: 'be', name: 'Беларуская' },
   { code: 'bg', name: 'Български' },
@@ -16,7 +17,6 @@ export const LANGUAGES = [
   { code: 'da', name: 'Dansk' },
   { code: 'de', name: 'Deutsch' },
   { code: 'el', name: 'Ελληνικά' },
-  { code: 'en', name: 'English' },
   { code: 'es', name: 'Español' },
   { code: 'et', name: 'Eesti' },
   { code: 'fi', name: 'Suomi' },
@@ -38,15 +38,18 @@ export const LANGUAGES = [
 
 export type Language = (typeof LANGUAGES)[number]['code'];
 
-const DEFAULT: Language = 'uk';
+const DEFAULT: Language = 'en';
 const KEY = 'reader.language';
-/** Browser language tags that mean one of ours under another code. */
-const ALIASES: Record<string, Language> = { no: 'nb', nn: 'nb' };
+/**
+ * Browser language tags that mean one of ours under another code. Russian is not
+ * offered; a Russian browser gets Ukrainian.
+ */
+const ALIASES: Record<string, Language> = { no: 'nb', nn: 'nb', ru: 'uk' };
 
-const loaders = import.meta.glob<Record<string, Messages>>(['./*.ts', '!./index.ts', '!./uk.ts', '!./*.test.ts']);
+const loaders = import.meta.glob<Record<string, Messages>>(['./*.ts', '!./index.ts', '!./en.ts', '!./*.test.ts']);
 
 async function load(code: Language): Promise<Messages> {
-  if (code === 'uk') return uk;
+  if (code === 'en') return en;
   const loader = loaders[`./${code}.ts`];
   const module = loader ? await loader() : undefined;
   const messages = module?.[code];
@@ -58,7 +61,7 @@ function isLanguage(code: string | null | undefined): code is Language {
   return LANGUAGES.some((language) => language.code === code);
 }
 
-/** The first of the browser's preferred languages that the app has, else Ukrainian. */
+/** The first of the browser's preferred languages that the app has, else English. */
 export function pickLanguage(preferred: readonly string[]): Language {
   for (const tag of preferred) {
     const base = tag.toLowerCase().split('-')[0] ?? '';
@@ -83,7 +86,7 @@ interface State {
   messages: Messages;
 }
 
-let state: State = { language: DEFAULT, messages: uk };
+let state: State = { language: DEFAULT, messages: en };
 const listeners = new Set<() => void>();
 
 function show(next: State): void {
@@ -101,8 +104,8 @@ export async function initI18n(): Promise<void> {
   try {
     show({ language, messages: await load(language) });
   } catch (error) {
-    console.warn('Dictionary not loaded, using Ukrainian', error);
-    show({ language: DEFAULT, messages: uk });
+    console.warn('Dictionary not loaded, using English', error);
+    show({ language: DEFAULT, messages: en });
   }
 }
 

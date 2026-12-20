@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LANGUAGES, pickLanguage } from './index';
-import { uk, type Messages } from './uk';
+import { en, type Messages } from './en';
 
 const files = import.meta.glob<Record<string, Messages>>(['./*.ts', '!./index.ts', '!./*.test.ts'], { eager: true });
 
@@ -29,9 +29,9 @@ describe('dictionaries', () => {
     expect([...dictionaries.keys()].sort()).toEqual(offered);
   });
 
-  it('have the same keys as Ukrainian, and no empty text', () => {
+  it('have the same keys as English, and no empty text', () => {
     for (const [code, dictionary] of dictionaries) {
-      expect(shape(dictionary), code).toEqual(shape(uk));
+      expect(shape(dictionary), code).toEqual(shape(en));
       const strings = JSON.stringify(dictionary, (_key, value: unknown) => value);
       expect(strings, code).not.toContain('""');
     }
@@ -68,9 +68,13 @@ describe('pickLanguage', () => {
     expect(pickLanguage(['nn-NO'])).toBe('nb');
   });
 
-  it('falls back to Ukrainian, also for a Russian browser', () => {
+  it('falls back to English', () => {
+    expect(pickLanguage(['ja-JP'])).toBe('en');
+    expect(pickLanguage([])).toBe('en');
+  });
+
+  it('gives a Russian browser Ukrainian', () => {
     expect(pickLanguage(['ru-RU'])).toBe('uk');
     expect(pickLanguage(['ru', 'ja'])).toBe('uk');
-    expect(pickLanguage([])).toBe('uk');
   });
 });

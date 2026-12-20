@@ -153,7 +153,7 @@ button:disabled {
   }
 }
 
-/* ---------- Бібліотека ---------- */
+/* ---------- Library ---------- */
 
 .library {
   min-height: 100%;
@@ -434,7 +434,7 @@ button:disabled {
   white-space: nowrap;
 }
 
-/* ---------- Читання ---------- */
+/* ---------- Reading ---------- */
 
 .reader {
   height: 100%;
@@ -778,7 +778,7 @@ button:disabled {
   font-weight: 600;
 }
 
-/* ---------- Синхронізація ---------- */
+/* ---------- Sync ---------- */
 
 .sync-button {
   display: inline-flex;
@@ -1070,7 +1070,7 @@ button:disabled {
   gap: 8px;
 }
 
-/* ---------- Встановлений застосунок ---------- */
+/* ---------- Installed app ---------- */
 
 .update {
   position: fixed;
@@ -1112,7 +1112,7 @@ button:disabled {
   padding-top: calc(4px + var(--safe-area-inset-top, env(safe-area-inset-top)));
 }
 
-/* ---------- Мова ---------- */
+/* ---------- Language ---------- */
 
 .app-menu__language select,
 .select select {
@@ -1141,7 +1141,7 @@ button:disabled {
 
 
 
-/* ---------- Читання вголос ---------- */
+/* ---------- Reading aloud ---------- */
 
 .panel__field {
   display: grid;
@@ -1205,7 +1205,7 @@ button:disabled {
   color: var(--accent);
 }
 
-/* ---------- Дії з книжкою, назва папки ---------- */
+/* ---------- Book actions, folder name ---------- */
 
 .dialog__title {
   margin: 0;
@@ -1320,7 +1320,7 @@ button:disabled {
   }
 }
 
-/* ---------- Меню бібліотеки ---------- */
+/* ---------- Library menu ---------- */
 
 .app-menu {
   position: relative;

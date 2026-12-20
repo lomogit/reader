@@ -1,4 +1,4 @@
-import type { Messages } from './uk';
+import type { Messages } from './en';
 
 export const sl: Messages = {
   locale: 'sl-SI',

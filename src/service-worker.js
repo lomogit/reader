@@ -132,7 +132,7 @@ async function receiveShare(request) {
       );
     }
   } catch (error) {
-    console.error('Не вдалося прийняти файл', error);
+    console.error('Could not take the shared file', error);
   }
   return Response.redirect(scoped('./?shared=1'), 303);
 }

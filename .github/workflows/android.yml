@@ -1,14 +1,14 @@
-# Застосунок для Android: кожен push у main збирає APK. Коли в package.json нова
-# версія, з'являється реліз v<версія> з готовим APK для встановлення.
+# The Android app: every push to main builds the APK. When package.json has a new
+# version, a v<version> release appears with the APK ready to install.
 #
-# Підпис APK — один і той самий ключ для всіх версій (інакше Android не оновить
-# застосунок, а Google не впізнає його під час входу). Ключ живе в секретах
-# репозиторію (Settings → Secrets and variables → Actions → Secrets):
-#   ANDROID_KEYSTORE_BASE64  файл ключа (.jks), закодований у base64
-#   ANDROID_STORE_PASSWORD   пароль сховища ключів
-#   ANDROID_KEY_ALIAS        назва ключа в сховищі
-#   ANDROID_KEY_PASSWORD     пароль ключа
-# Без них збирається лише непідписаний APK, і релізу немає.
+# The APK is signed with one and the same key for every version (otherwise Android
+# will not update the app, and Google will not recognise it at sign-in). The key lives
+# in the repository's secrets (Settings → Secrets and variables → Actions → Secrets):
+#   ANDROID_KEYSTORE_BASE64  the key file (.jks), base64-encoded
+#   ANDROID_STORE_PASSWORD   the keystore's password
+#   ANDROID_KEY_ALIAS        the key's name in the keystore
+#   ANDROID_KEY_PASSWORD     the key's password
+# Without them only an unsigned APK is built, and there is no release.
 name: Android
 
 on:
@@ -43,7 +43,7 @@ jobs:
       - run: pnpm build
       - run: pnpm exec cap sync android
 
-      - name: Ключ підпису
+      - name: Signing key
         id: key
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -52,10 +52,10 @@ jobs:
             echo "$KEYSTORE" | base64 --decode > android/release.jks
             echo "signed=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::Немає ключа підпису в секретах: APK буде непідписаний, реліз не створюється."
+            echo "::warning::No signing key in the secrets: the APK will be unsigned and no release is made."
           fi
 
-      - name: Збірка APK
+      - name: Build the APK
         working-directory: android
         env:
           ANDROID_STOREFILE: ${{ steps.key.outputs.signed && 'release.jks' || '' }}
@@ -64,7 +64,7 @@ jobs:
           ANDROID_KEYPASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew --no-daemon assembleRelease
 
-      - name: Назва файлу
+      - name: File name
         id: apk
         run: |
           version=$(node -p "require('./package.json').version")
@@ -80,16 +80,20 @@ jobs:
           name: ${{ steps.apk.outputs.file }}
           path: ${{ steps.apk.outputs.file }}
 
-      - name: Реліз
+      - name: Release
         if: steps.key.outputs.signed
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.apk.outputs.version }}
           FILE: ${{ steps.apk.outputs.file }}
+          NOTES: |
+            The Android app. Download the file on your phone and open it to install or update Chytalka.
+
+            Українською: APK для Android. Завантажте файл на телефоні й відкрийте його, щоб встановити або оновити Читалку.
         run: |
           if gh release view "v$VERSION" > /dev/null 2>&1; then
-            echo "Реліз v$VERSION уже є: нову версію випускає зміна версії в package.json."
+            echo "Release v$VERSION already exists: a new version is released by raising the version in package.json."
           else
-            gh release create "v$VERSION" "$FILE" --title "Читалка $VERSION" \
-              --notes "APK для Android. Завантажте файл на телефоні й відкрийте його, щоб встановити або оновити Читалку."
+            gh release create "v$VERSION" "$FILE" --title "Chytalka $VERSION" \
+              --notes "$NOTES"
           fi
