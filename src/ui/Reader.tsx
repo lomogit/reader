@@ -14,6 +14,16 @@ import type { ReaderSettings, ReadingPosition } from '../core/types';
 import { formatTime, t as messages, splitAt, useI18n } from '../i18n';
 import { fetchRemotePosition, pushRemotePosition } from '../sync/manager';
 import { ReadAloud, type ReadAloudProblem, type ReadAloudState } from '../speech/readAloud';
+import {
+  applyBrightness,
+  canSetBrightness,
+  clampBrightness,
+  currentBrightness,
+  stillReading,
+  stoppedReading,
+  storeBrightness,
+  storedBrightness,
+} from '../screen';
 import { Icon } from './icons';
 import { SettingsPanel } from './SettingsPanel';
 
@@ -29,6 +39,14 @@ type Panel = 'toc' | 'settings' | null;
 /** A touch that moved less than this many pixels is a tap, not a swipe. */
 const TAP_SLOP = 10;
 const TAP_IGNORES = 'a[href], button, input, select, textarea, label, summary, audio, video';
+
+/** Scrolling, only a swipe this near the left edge sets the brightness: share of the width, and at least so many pixels. */
+const BRIGHTNESS_EDGE = 0.15;
+const BRIGHTNESS_EDGE_MIN = 48;
+/** A swipe over this share of the screen's height goes from the dimmest to the brightest. */
+const BRIGHTNESS_SPAN = 0.7;
+/** How long the brightness stays shown after the finger lifts. */
+const BRIGHTNESS_SHOWN = 1000;
 
 /** Lays the book out by the settings; an attribute set even to its old value lays it out again. */
 function applySettings(view: View, settings: ReaderSettings, userFontUrl: string | undefined): void {
@@ -78,6 +96,8 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
   const readAloudRef = useRef<ReadAloud | null>(null);
   const [speech, setSpeech] = useState<ReadAloudState>('stopped');
   const [bookLang, setBookLang] = useState<string>();
+  /** The brightness, shown while a swipe sets it. */
+  const [shownBrightness, setShownBrightness] = useState<number | null>(null);
 
   /** After the reader goes somewhere, reading aloud goes on from there. */
   const followed = (moved: Promise<unknown>) => {
@@ -188,6 +208,7 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
         flush();
         flushPush();
       } else if (ready) {
+        stillReading();
         void checkRemote();
       }
     };
@@ -225,6 +246,7 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
     };
 
     const onKey = (event: KeyboardEvent) => {
+      stillReading();
       if (event.defaultPrevented || event.ctrlKey || event.metaKey) return;
       if (event.target instanceof HTMLInputElement) return;
       if (event.key === 'Backspace' || (event.altKey && event.key === 'ArrowLeft')) {
@@ -264,6 +286,87 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
       }
     };
 
+    /**
+     * A swipe up or down sets the screen's brightness (Android app). With pages, anywhere:
+     * up and down turn nothing there. Scrolling, only near the left edge, since elsewhere it
+     * scrolls. Until the finger shows which way it goes, foliate does not see it move, so a
+     * page under a swipe for brightness stays where it is.
+     */
+    let brightness = storedBrightness();
+    let swipe: { x: number; y: number; from: number | null; kind: 'maybe' | 'brightness' | 'other' } | null = null;
+    let hideBrightness: ReturnType<typeof setTimeout> | undefined;
+    if (brightness !== null) applyBrightness(brightness);
+
+    const onSwipeStart = (event: TouchEvent) => {
+      stillReading();
+      swipe = null;
+      const touch = event.changedTouches[0];
+      const { brightnessSwipe, flow } = settingsRef.current;
+      if (!touch || event.touches.length > 1 || !brightnessSwipe || !canSetBrightness()) return;
+      if (flow === 'scrolled') {
+        const box = host.current?.getBoundingClientRect();
+        const x = (event.view?.frameElement?.getBoundingClientRect().left ?? 0) + touch.clientX;
+        if (!box || x - box.left > Math.max(BRIGHTNESS_EDGE_MIN, box.width * BRIGHTNESS_EDGE)) return;
+      }
+      const started = { x: touch.screenX, y: touch.screenY, from: brightness, kind: 'maybe' as const };
+      swipe = started;
+      // Left to the phone, the brightness may have changed since (by hand, or by the light around).
+      if (storedBrightness() === null) {
+        void currentBrightness().then((level) => {
+          if (storedBrightness() !== null) return;
+          brightness = level;
+          if (swipe === started) started.from = level;
+        });
+      }
+    };
+    const onSwipeMove = (event: TouchEvent) => {
+      if (!swipe || swipe.kind === 'other') return;
+      const touch = event.changedTouches[0];
+      const selection = event.view?.getSelection();
+      if (!touch || event.touches.length > 1 || (selection && !selection.isCollapsed)) {
+        swipe.kind = 'other';
+        return;
+      }
+      const dx = touch.screenX - swipe.x;
+      const dy = touch.screenY - swipe.y;
+      if (swipe.kind === 'maybe' && Math.hypot(dx, dy) >= TAP_SLOP) {
+        // Clearly up or down; anything else is foliate's, which catches up from where the touch began.
+        swipe.kind = Math.abs(dy) > 2 * Math.abs(dx) ? 'brightness' : 'other';
+        if (swipe.kind === 'other') return;
+      }
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (swipe.kind !== 'brightness' || swipe.from === null) return;
+      const level = clampBrightness(swipe.from - dy / (window.innerHeight * BRIGHTNESS_SPAN));
+      brightness = level;
+      applyBrightness(level);
+      clearTimeout(hideBrightness);
+      setShownBrightness(level);
+    };
+    const onSwipeEnd = () => {
+      if (swipe?.kind === 'brightness' && swipe.from !== null && brightness !== null) {
+        storeBrightness(brightness);
+        clearTimeout(hideBrightness);
+        hideBrightness = setTimeout(() => setShownBrightness(null), BRIGHTNESS_SHOWN);
+      }
+      swipe = null;
+    };
+    const addSwipeListeners = (target: EventTarget) => {
+      target.addEventListener('touchstart', onSwipeStart as EventListener, { capture: true, passive: true });
+      target.addEventListener('touchmove', onSwipeMove as EventListener, { capture: true, passive: false });
+      target.addEventListener('touchend', onSwipeEnd, { capture: true });
+      target.addEventListener('touchcancel', onSwipeEnd, { capture: true });
+    };
+    const removeSwipeListeners = (target: EventTarget) => {
+      target.removeEventListener('touchstart', onSwipeStart as EventListener, { capture: true });
+      target.removeEventListener('touchmove', onSwipeMove as EventListener, { capture: true });
+      target.removeEventListener('touchend', onSwipeEnd, { capture: true });
+      target.removeEventListener('touchcancel', onSwipeEnd, { capture: true });
+    };
+    // The margins around the text; each of the book's own pages gets the listeners as it loads.
+    const hostElement = host.current;
+    if (hostElement) addSwipeListeners(hostElement);
+
     /** A tap on the text: nearer the left edge turns back, nearer the right one forward. */
     const onTap = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0) return;
@@ -297,6 +400,7 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
       setFraction(frac);
       setChapter(detail.tocItem?.label ?? '');
       updatePage(detail);
+      if (ready) stillReading();
       if (!ready || reason === 'anchor' || detail.cfi === latest?.cfi) return;
       latest = { cfi: detail.cfi, fraction: frac, updatedAt: Date.now(), deviceId: me };
       pending = latest;
@@ -315,6 +419,7 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
       // Capturing on the document runs before foliate's own listeners there.
       doc.addEventListener('touchstart', onTouchStart, { capture: true, passive: true });
       doc.addEventListener('touchend', onTouchEnd, { capture: true });
+      addSwipeListeners(doc);
       markBrokenParagraphs(doc);
     });
     document.addEventListener('keydown', onKey);
@@ -357,6 +462,7 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
         setBookLang((Array.isArray(language) ? language[0] : language) || view.renderer.getContents()[0]?.doc.documentElement.lang || undefined);
         readAloudRef.current = new ReadAloud(view, () => settingsRef.current, setSpeech, (problem) => setNotice(describeProblem(problem)));
         ready = true;
+        stillReading();
         setStatus('ready');
         await checkRemote();
       } catch (error) {
@@ -374,6 +480,11 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pagehide', onPageHide);
+      if (hostElement) removeSwipeListeners(hostElement);
+      clearTimeout(hideBrightness);
+      stoppedReading();
+      // The library keeps the phone's own brightness.
+      applyBrightness(null);
       viewRef.current = null;
       try {
         view.close();
@@ -521,6 +632,12 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
             <button className="icon-button" onClick={() => readAloudRef.current?.stop()} title={t.reader.speech.stop} aria-label={t.reader.speech.stop}>
               <Icon name="stop" />
             </button>
+          </div>
+        )}
+
+        {shownBrightness !== null && (
+          <div className="brightness" role="status" aria-label={t.reader.brightness}>
+            ☀ {Math.round(shownBrightness * 100)}%
           </div>
         )}
 

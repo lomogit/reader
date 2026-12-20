@@ -738,6 +738,10 @@ button:disabled {
   font-size: 14px;
 }
 
+.panel__brightness {
+  margin-top: 8px;
+}
+
 .panel__reset {
   margin-top: 28px;
   width: 100%;
@@ -995,6 +999,23 @@ button:disabled {
   color: var(--bg);
   box-shadow: var(--shadow);
   font-size: 14px;
+}
+
+/* The brightness, while a swipe up or down sets it. */
+.brightness {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 85%, transparent);
+  color: var(--bg);
+  box-shadow: var(--shadow);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
 /* A note shown over the text instead of going to it. */

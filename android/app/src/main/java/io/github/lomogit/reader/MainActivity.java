@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // The app's own plugins are registered before the bridge starts.
         registerPlugin(GoogleDriveAuthPlugin.class);
+        registerPlugin(ScreenBrightnessPlugin.class);
         super.onCreate(savedInstanceState);
 
         // Back first asks the page (src/backButton.ts) to close a note, a panel or the book;

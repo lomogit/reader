@@ -66,6 +66,10 @@ export const uk = {
     tapToTurn: 'Гортати дотиком',
     tapToTurnHint: 'Дотик ближче до лівого краю — назад, до правого — уперед.',
     animated: 'Плавне гортання',
+    brightness: 'Яскравість',
+    brightnessSwipe: 'Яскравість жестом',
+    brightnessSwipeHint: 'Проведіть пальцем угору — яскравіше, униз — темніше. У режимі прокручування — біля лівого краю екрана.',
+    brightnessSystem: 'Яскравість як у системі',
     position: 'Позиція в книзі',
     untitled: 'Без назви',
     /** {percent} is shown in bold. */

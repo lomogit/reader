@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
-import { KeepAwake } from '@capacitor-community/keep-awake';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { androidVoiceName, type Voice } from '../core/speech';
+import { holdAwake } from '../screen';
 
 export interface Utterance {
   text: string;
@@ -151,7 +151,8 @@ class NativeSpeaker implements Speaker {
   }
 
   async keepAwake(on: boolean): Promise<void> {
-    await (on ? KeepAwake.keepAwake() : KeepAwake.allowSleep()).catch(() => undefined);
+    // Shared with reading itself, which keeps the screen on for a while after each touch.
+    holdAwake('speech', on);
   }
 
   async installVoices(): Promise<void> {

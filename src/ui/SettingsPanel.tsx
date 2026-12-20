@@ -14,6 +14,7 @@ import {
   TEXT_ALIGNS,
   THEMES,
 } from '../core/settings';
+import { applyBrightness, canSetBrightness, storeBrightness } from '../screen';
 import {
   SPEECH_PAUSES,
   SPEECH_PITCH_MAX,
@@ -409,6 +410,28 @@ export function SettingsPanel({ settings, onChange, bookLang }: Props) {
             onChange={(event) => onChange({ animated: event.target.checked })}
           />
         </label>
+        {canSetBrightness() && (
+          <>
+            <label className="panel__row">
+              <span>{r.brightnessSwipe}</span>
+              <input
+                type="checkbox"
+                checked={settings.brightnessSwipe}
+                onChange={(event) => onChange({ brightnessSwipe: event.target.checked })}
+              />
+            </label>
+            <p className="panel__hint">{r.brightnessSwipeHint}</p>
+            <button
+              className="button panel__brightness"
+              onClick={() => {
+                storeBrightness(null);
+                applyBrightness(null);
+              }}
+            >
+              {r.brightnessSystem}
+            </button>
+          </>
+        )}
       </section>
 
       {settings.flow === 'paginated' && (

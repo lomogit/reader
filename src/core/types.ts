@@ -57,6 +57,8 @@ export interface ReaderSettings {
   tapToTurn: boolean;
   /** Pages slide instead of jumping. */
   animated: boolean;
+  /** In the Android app, a swipe up or down makes the screen brighter or dimmer. */
+  brightnessSwipe: boolean;
   /** Reading aloud: the voice chosen for each language, by the language's base code ('uk'). */
   speechVoices: Record<string, string>;
   /** 1 is the voice's usual speed. */

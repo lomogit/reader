@@ -23,6 +23,9 @@ device, and the place where you stopped moves between your computer and your pho
   - font size and line spacing;
   - alignment, indented or spaced paragraphs, hyphenation;
   - side, top and bottom margins, one or two pages side by side.
+- **On Android:** swipe up or down to change the screen’s brightness (when scrolling,
+  along the left edge), and while you read the screen stays on for 3 minutes after
+  your last touch.
 - **Themes:** same as system, light, sepia, green, dark, black, and custom background and text colours.
 - **Reading aloud** with the device’s voices: the sentence being read is highlighted,
   pages and chapters turn by themselves. Choose the voice, speed, pitch and pauses
