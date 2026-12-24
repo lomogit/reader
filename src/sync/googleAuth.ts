@@ -100,12 +100,29 @@ interface TokenResponse {
 interface TokenClient {
   requestAccessToken(options?: { prompt?: '' | 'none' | 'consent' | 'select_account' }): void;
 }
+interface CodeResponse {
+  code: string;
+  scope: string;
+  error?: string;
+  error_description?: string;
+}
+interface PopupError {
+  type: string;
+  message?: string;
+}
 interface GoogleOAuth2 {
+  initCodeClient(config: {
+    client_id: string;
+    scope: string;
+    ux_mode: 'popup';
+    callback: (response: CodeResponse) => void;
+    error_callback?: (error: PopupError) => void;
+  }): { requestCode(): void };
   initTokenClient(config: {
     client_id: string;
     scope: string;
     callback: (response: TokenResponse) => void;
-    error_callback?: (error: { type: string; message?: string }) => void;
+    error_callback?: (error: PopupError) => void;
   }): TokenClient;
   hasGrantedAllScopes(response: TokenResponse, scope: string): boolean;
   revoke(token: string, done?: () => void): void;
@@ -143,8 +160,15 @@ function loadGis(): Promise<GoogleOAuth2> {
   return gisLoading;
 }
 
+/** Why Google's window gave nothing: closed, blocked by the browser, or something else. */
+function popupProblem(error: PopupError): SyncError {
+  if (error.type === 'popup_closed') return new SyncError('google-popup-closed');
+  if (error.type === 'popup_failed_to_open') return new SyncError('google-popup-blocked');
+  return new SyncError('google-signin', error.message);
+}
+
 /**
- * The browser's token flow. A token lasts about an hour and a new one needs a
+ * The browser's token flow, for a site without a sign-in server. A token lasts about an hour and a new one needs a
  * click (the popup is blocked otherwise), so it never refreshes on its own.
  */
 export class WebTokenSource implements TokenSource {
@@ -169,14 +193,7 @@ export class WebTokenSource implements TokenSource {
         scope: DRIVE_SCOPE,
         callback: (result) =>
           result.error ? reject(new SyncError('google-signin', result.error_description ?? result.error)) : resolve(result),
-        error_callback: (error) =>
-          reject(
-            error.type === 'popup_closed'
-              ? new SyncError('google-popup-closed')
-              : error.type === 'popup_failed_to_open'
-                ? new SyncError('google-popup-blocked')
-                : new SyncError('google-signin', error.message),
-          ),
+        error_callback: (error) => reject(popupProblem(error)),
       });
       client.requestAccessToken({ prompt: known ? '' : 'consent' });
     });
@@ -194,9 +211,110 @@ export class WebTokenSource implements TokenSource {
   }
 }
 
-/** Android's screens in the app, Google's script on the website. */
+// ---------- Website with a sign-in server (server/worker.ts) ----------
+
+/** The refresh token, encrypted by the server; only the server can use it. */
+const SESSION_KEY = 'reader.sync.gdrive.session';
+
+interface ServerTokens {
+  access_token: string;
+  expires_in: number;
+  session?: string;
+}
+
+/**
+ * Signs in once: the server then renews access without a click, as long as the
+ * user does not take it back.
+ */
+export class ServerTokenSource implements TokenSource {
+  constructor(
+    private readonly clientId: string,
+    /** The server's address, without a slash at the end. */
+    private readonly server: string,
+  ) {}
+
+  isAvailable(): boolean {
+    return true;
+  }
+
+  prepare(): void {
+    loadGis().catch(() => {});
+  }
+
+  async token(interactive: boolean): Promise<AccessToken> {
+    const tokens = interactive ? await this.#signIn() : await this.#refresh();
+    return { value: tokens.access_token, expiresAt: expiresIn(tokens.expires_in || TOKEN_LIFETIME) };
+  }
+
+  async #signIn(): Promise<ServerTokens> {
+    const oauth2 = await loadGis();
+    const { code, scope } = await new Promise<CodeResponse>((resolve, reject) => {
+      oauth2
+        .initCodeClient({
+          client_id: this.clientId,
+          scope: DRIVE_SCOPE,
+          ux_mode: 'popup',
+          callback: (result) =>
+            result.error ? reject(new SyncError('google-signin', result.error_description ?? result.error)) : resolve(result),
+          error_callback: (error) => reject(popupProblem(error)),
+        })
+        .requestCode();
+    });
+    if (!scope.split(' ').includes(DRIVE_SCOPE)) throw new SyncError('google-scope');
+    const response = await this.#ask('/signin', { code });
+    if (!response.ok) throw await this.#problem(response);
+    const tokens = (await response.json()) as ServerTokens;
+    if (tokens.session) localStorage.setItem(SESSION_KEY, tokens.session);
+    return tokens;
+  }
+
+  async #refresh(): Promise<ServerTokens> {
+    const session = localStorage.getItem(SESSION_KEY);
+    if (!session) throw new AuthRequiredError('google-session');
+    const response = await this.#ask('/refresh', { session });
+    if (response.status === 401) {
+      // Another tab may have signed in again meanwhile: its session stays.
+      if (localStorage.getItem(SESSION_KEY) === session) localStorage.removeItem(SESSION_KEY);
+      throw new AuthRequiredError('google-session');
+    }
+    if (!response.ok) throw await this.#problem(response);
+    return (await response.json()) as ServerTokens;
+  }
+
+  async #ask(path: string, body: Record<string, string>): Promise<Response> {
+    try {
+      return await fetch(this.server + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    } catch {
+      throw new SyncError('google-network');
+    }
+  }
+
+  /** Trouble that passes by itself is told apart from a server set up wrongly. */
+  async #problem(response: Response): Promise<SyncError> {
+    if (response.status === 429 || response.status > 500) return new SyncError('google-network');
+    const { error } = (await response.json().catch(() => ({}))) as { error?: string };
+    return new SyncError('google-signin', error ?? String(response.status));
+  }
+
+  async forget(): Promise<void> {}
+
+  async revoke(token: string | undefined): Promise<void> {
+    const session = localStorage.getItem(SESSION_KEY);
+    localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(AGREED_KEY);
+    const revoked = session && (await this.#ask('/revoke', { session }).catch(() => undefined))?.ok;
+    if (!revoked) await revokeOverHttp(token);
+  }
+}
+
+/** Android's screens in the app; on the website Google's window, with the sign-in server if there is one. */
 export function defaultTokenSource(): TokenSource {
-  return Capacitor.isNativePlatform()
-    ? new NativeTokenSource()
-    : new WebTokenSource(import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() || undefined);
+  if (Capacitor.isNativePlatform()) return new NativeTokenSource();
+  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() || undefined;
+  const server = import.meta.env.VITE_GOOGLE_AUTH_SERVER?.trim().replace(/\/+$/, '');
+  return clientId && server ? new ServerTokenSource(clientId, server) : new WebTokenSource(clientId);
 }

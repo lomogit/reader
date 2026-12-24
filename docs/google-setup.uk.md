@@ -103,3 +103,49 @@ Google Cloud створюється проєкт із двома «клієнт�
   | `ANDROID_KEY_PASSWORD` | `keyPassword` з `keystore.properties` |
 
   Після цього кожна нова версія в `package.json` дає реліз на GitHub з готовим APK.
+
+## 6. Сервер входу для сайту
+
+Сайт працює і без нього, але тоді щогодини просить знову увійти в Google: тихо
+поновлювати доступ Google дозволяє лише серверу із секретним ключем клієнта, а
+вебсторінка таємниць берегти не може. Сервер — це один невеликий файл
+[server/worker.ts](../server/worker.ts), який працює на Cloudflare Workers;
+безкоштовного тарифу досить. Книжки через нього не проходять, і він нічого не
+зберігає. Android-застосунку він не потрібен.
+
+1. Створіть безкоштовний акаунт: <https://dash.cloudflare.com/sign-up>.
+2. Опублікуйте сервер. Перша команда відкриє браузер для входу в Cloudflare, друга
+   може попросити вибрати назву для вашої адреси `workers.dev`.
+
+   ```powershell
+   cd server
+   npx wrangler@4 login
+   npx wrangler@4 deploy
+   ```
+
+   Наприкінці з’явиться адреса на кшталт `https://reader-google-auth.<назва>.workers.dev`.
+3. Візьміть секретний ключ: <https://console.cloud.google.com/auth/clients> → клієнт
+   «Читалка — сайт» → **Add secret** → скопіюйте. Повністю Google показує його лише раз.
+4. Передайте його серверу: виконайте команду і вставте ключ, коли вона попросить.
+
+   ```powershell
+   npx wrangler@4 secret put GOOGLE_CLIENT_SECRET --name reader-google-auth
+   ```
+
+   Не записуйте ключ у репозиторій, у `.env.local` чи у змінні GitHub.
+5. На GitHub: Settings → Secrets and variables → Actions → **Variables** → «New
+   repository variable»: назва `GOOGLE_AUTH_SERVER`, значення — адреса з кроку 2.
+6. Опублікуйте сайт ще раз: Actions → **Deploy** → «Run workflow».
+7. На сайті ще раз увійдіть у Google. Далі доступ поновлюватиметься сам, доки ви його
+   не відкличете або пів року не користуватиметеся синхронізацією.
+
+Якщо вхід не вдається, а після повідомлення стоїть помилка англійською:
+
+- `invalid_client` — ключ неправильний: повторіть кроки 3 і 4;
+- `no-client-secret` — не виконано крок 4;
+- `redirect_uri_mismatch` — додайте `https://lomogit.github.io` ще й до
+  «Authorized redirect URIs» цього клієнта.
+
+Сайти, яким сервер відповідає, перелічено в [server/wrangler.jsonc](../server/wrangler.jsonc);
+після зміни там виконайте `npx wrangler@4 deploy` ще раз. Після заміни ключа всім
+доведеться один раз увійти знову.

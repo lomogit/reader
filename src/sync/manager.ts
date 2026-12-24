@@ -81,8 +81,10 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
+export const syncSnapshot = (): SyncSnapshot => snapshot;
+
 export function useSync(): SyncSnapshot {
-  return useSyncExternalStore(subscribe, () => snapshot);
+  return useSyncExternalStore(subscribe, syncSnapshot);
 }
 
 /** Called after a sync may have added, removed or moved books here. */
@@ -180,16 +182,13 @@ export async function disconnect(): Promise<void> {
 
 /**
  * Whether the provider can be used now. Access that ran out while the app was in
- * the background is renewed without asking where that is possible (the Android
- * app); otherwise the user has to confirm again.
+ * the background is renewed without asking where that is possible (the Android app,
+ * a website with the sign-in server); otherwise the user has to confirm again.
+ * Throws when that cannot be found out now, such as without a network.
  */
 async function ready(provider: SyncProvider): Promise<boolean> {
   if (provider.isConnected()) return true;
-  try {
-    if ((await provider.restore()) !== 'connected') return false;
-  } catch {
-    return false;
-  }
+  if ((await provider.restore()) !== 'connected') return false;
   if (snapshot.status === 'needs-auth') update({ status: 'idle', error: undefined });
   return true;
 }
@@ -202,9 +201,20 @@ export function syncNow(): Promise<void> {
   const provider = current();
   if (!provider) return Promise.resolve();
   running = (async () => {
-    const usable = await ready(provider);
+    let usable = false;
+    let problem: unknown;
+    try {
+      usable = await ready(provider);
+    } catch (error) {
+      problem = error;
+    }
     if (current() !== provider) {
       running = null; // Sync was switched off or moved elsewhere meanwhile.
+      return;
+    }
+    if (problem) {
+      update({ status: 'error', error: describe(problem) });
+      running = null;
       return;
     }
     if (!usable) {
@@ -232,11 +242,23 @@ export function syncNow(): Promise<void> {
   return running;
 }
 
+/**
+ * Syncs a change just made here. A sync already running may have read the library
+ * before the change, so this waits for it and then runs another. A position still on
+ * its way goes first too, or it could land after the newer one this sync writes.
+ */
+export async function syncChange(): Promise<void> {
+  if (pushing) await pushing;
+  if (running) await running;
+  await syncNow();
+}
+
 /** The position of a book saved by any device, or undefined if sync is off or it cannot be reached. */
 export async function fetchRemotePosition(bookId: string): Promise<ReadingPosition | undefined> {
   const provider = current();
-  if (!provider || !(await ready(provider))) return undefined;
+  if (!provider) return undefined;
   try {
+    if (!(await ready(provider))) return undefined;
     return await readRemotePosition(provider, bookId);
   } catch (error) {
     if (error instanceof AuthRequiredError) update({ status: 'needs-auth', error: describe(error) });
@@ -245,11 +267,34 @@ export async function fetchRemotePosition(bookId: string): Promise<ReadingPositi
   }
 }
 
-/** Sends this device's position of a book, so the other device can continue from it. */
-export async function pushRemotePosition(bookId: string, position: ReadingPosition): Promise<void> {
+/** Positions waiting to be sent, the latest of each book. */
+const unsent = new Map<string, ReadingPosition>();
+let pushing: Promise<void> | null = null;
+
+/**
+ * Sends this device's position of a book, so the other device can continue from it.
+ * One at a time: pages turned faster than the network answers must not arrive out of order.
+ */
+export function pushRemotePosition(bookId: string, position: ReadingPosition): Promise<void> {
+  unsent.set(bookId, position);
+  pushing ??= sendPositions();
+  return pushing;
+}
+
+async function sendPositions(): Promise<void> {
+  for (let next = unsent.entries().next(); !next.done; next = unsent.entries().next()) {
+    const [bookId, position] = next.value;
+    unsent.delete(bookId);
+    await sendPosition(bookId, position);
+  }
+  pushing = null;
+}
+
+async function sendPosition(bookId: string, position: ReadingPosition): Promise<void> {
   const provider = current();
-  if (!provider || !(await ready(provider))) return;
+  if (!provider) return;
   try {
+    if (!(await ready(provider))) return;
     await writeRemotePosition(provider, bookId, position);
   } catch (error) {
     if (error instanceof AuthRequiredError) update({ status: 'needs-auth', error: describe(error) });

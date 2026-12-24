@@ -104,3 +104,48 @@ not update the installed app, and Google will stop recognising it.
   | `ANDROID_KEY_PASSWORD` | `keyPassword` from `keystore.properties` |
 
   After that, every new version in `package.json` makes a GitHub release with a ready APK.
+
+## 6. The sign-in server for the website
+
+Without it the website works too, but asks to sign in to Google again every hour:
+Google renews access quietly only for a server that holds the client's secret, and a
+web page cannot keep a secret. The server is one small file, [server/worker.ts](../server/worker.ts),
+which runs on Cloudflare Workers; the free plan is enough. Books do not pass through
+it, and it stores nothing. The Android app does not need it.
+
+1. Create a free account at <https://dash.cloudflare.com/sign-up>.
+2. Publish the server. The first command opens the browser to sign in to Cloudflare;
+   the second may ask you to choose a name for your `workers.dev` address.
+
+   ```powershell
+   cd server
+   npx wrangler@4 login
+   npx wrangler@4 deploy
+   ```
+
+   At the end it prints an address like `https://reader-google-auth.<name>.workers.dev`.
+3. Get the secret: <https://console.cloud.google.com/auth/clients> → the client
+   "Читалка — сайт" → **Add secret** → copy it. Google shows it in full only once.
+4. Give it to the server: run this and paste the secret when asked.
+
+   ```powershell
+   npx wrangler@4 secret put GOOGLE_CLIENT_SECRET --name reader-google-auth
+   ```
+
+   Do not write the secret in the repository, in `.env.local` or in GitHub's variables.
+5. On GitHub: Settings → Secrets and variables → Actions → **Variables** → "New
+   repository variable": name `GOOGLE_AUTH_SERVER`, value the address from step 2.
+6. Publish the site again: Actions → **Deploy** → "Run workflow".
+7. On the website sign in to Google once more. From then on access renews itself, until
+   you take it back or do not sync for six months.
+
+If signing in fails with an error in English after the message:
+
+- `invalid_client` — the secret is wrong: repeat steps 3 and 4;
+- `no-client-secret` — step 4 has not been done;
+- `redirect_uri_mismatch` — add `https://lomogit.github.io` to the client's
+  "Authorized redirect URIs" as well.
+
+The sites the server answers are listed in [server/wrangler.jsonc](../server/wrangler.jsonc);
+after a change there, run `npx wrangler@4 deploy` again. A new client secret signs
+everybody out once.

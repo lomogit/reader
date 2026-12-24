@@ -1,0 +1,13 @@
+// The Cloudflare Worker that keeps the website signed in to Google.
+// How to set it up: docs/google-setup.md, section 6.
+{
+  "name": "reader-google-auth",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "vars": {
+    // Public: the same Client ID is in the website's code. The secret is not here, it is set with "wrangler secret put".
+    "GOOGLE_CLIENT_ID": "271945975615-a0mh2orlmh11c5qjamd4vdbdk5hiv7fu.apps.googleusercontent.com",
+    "ALLOWED_ORIGINS": "https://lomogit.github.io,http://localhost:5183"
+  }
+}

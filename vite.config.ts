@@ -48,5 +48,5 @@ export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(version) },
   server: { port: 5183 },
   preview: { port: 4183 },
-  test: { include: ['src/**/*.test.ts'], environment: 'node' },
+  test: { include: ['src/**/*.test.ts', 'server/**/*.test.ts'], environment: 'node' },
 });

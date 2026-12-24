@@ -46,8 +46,9 @@ device, and the place where you stopped moves between your computer and your pho
 
 ## Privacy
 
-There is no server. Books, settings and reading positions are stored in the browser
-or the app itself. Sync writes only to the storage you choose. No ads, no analytics.
+Your books never go to a server of ours. Books, settings and reading positions are
+stored in the browser or the app itself. The website may use a small server of its own
+only to stay signed in to Google; it sees no books and stores nothing. Sync writes only to the storage you choose. No ads, no analytics.
 When reading aloud, online voices (☁ on Android, “Online”/“Natural” in browsers) receive the
 sentence being read; offline voices send nothing. See the [privacy policy](https://lomogit.github.io/reader/privacy.html).
 
@@ -81,7 +82,8 @@ builds is described in [docs/google-setup.md](docs/google-setup.md).
 Google Drive sync needs a Client ID from Google Cloud. For development, copy
 `.env.example` to `.env.local` and put it there. How to create the Google Cloud
 project and its clients for the site and for Android is described in
-[docs/google-setup.md](docs/google-setup.md).
+[docs/google-setup.md](docs/google-setup.md), along with the small sign-in server that
+saves the website from asking to sign in every hour.
 
 ### Publishing
 
@@ -98,6 +100,7 @@ Every push to `main`:
 | `src/ui` | the screens: library, reader, settings, sync |
 | `src/sync` | sync through Google Drive and a folder |
 | `src/i18n` | interface translations |
+| `server` | the website’s Google sign-in server (Cloudflare Worker) |
 | `android` | the Android project (Capacitor) |
 | `docs` | instructions for the app’s author |
 

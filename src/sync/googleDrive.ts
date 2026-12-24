@@ -24,9 +24,10 @@ interface DriveFile {
  * scope drive.appdata. Every file is stored flat under its full path as the
  * name, e.g. "positions/<id>.json".
  *
- * Tokens come from a TokenSource: in the Android app a new one is fetched
- * silently whenever the old one runs out; on the website that needs a click,
- * so the status becomes "needs-auth" until the user confirms.
+ * Tokens come from a TokenSource: in the Android app, and on a website with the
+ * sign-in server, a new one is fetched silently whenever the old one runs out; on a
+ * website without it that needs a click, so the status becomes "needs-auth" until
+ * the user confirms.
  */
 export class GoogleDriveProvider implements SyncProvider {
   readonly id = 'google-drive';
@@ -70,7 +71,9 @@ export class GoogleDriveProvider implements SyncProvider {
     try {
       this.#keep(await this.auth.token(false));
       return 'connected';
-    } catch {
+    } catch (error) {
+      // Without a network the sign-in may still be good: that is no reason to ask for it again.
+      if (error instanceof SyncError && error.code === 'google-network') throw error;
       return 'needs-auth';
     }
   }

@@ -4,6 +4,7 @@
 #   Settings → Pages → Source: "GitHub Actions".
 #   For Google Drive: Settings → Secrets and variables → Actions → Variables →
 #     New variable GOOGLE_CLIENT_ID (the same Client ID as in .env.local).
+#     And GOOGLE_AUTH_SERVER, the address of the sign-in server (docs/google-setup.md, section 6).
 #   And in Google Cloud add https://<login>.github.io to "Authorized JavaScript origins".
 name: Deploy
 
@@ -36,6 +37,7 @@ jobs:
       - run: pnpm build
         env:
           VITE_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          VITE_GOOGLE_AUTH_SERVER: ${{ vars.GOOGLE_AUTH_SERVER }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

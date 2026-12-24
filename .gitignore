@@ -4,3 +4,5 @@ dist
 .vite
 coverage
 .claude/
+.wrangler
+.dev.vars

@@ -3,8 +3,9 @@ import { AuthRequiredError, NotFoundError, SyncError, type RemoteFile, type Sync
 
 const handles = createStore('reader-sync', 'handles');
 const HANDLE_KEY = 'folder';
-/** Only these top-level folders are ours; anything else the user keeps there is left alone. */
+/** Only these top-level folders and files are ours; anything else the user keeps there is left alone. */
 const ROOTS = ['books', 'positions', 'deleted'];
+const ROOT_FILES = ['shelves.json'];
 
 /**
  * Syncs through a folder on this computer that something else keeps in step
@@ -83,6 +84,14 @@ export class FolderProvider implements SyncProvider {
       }
       await walk(dir, `${name}/`, out);
     }
+    for (const name of ROOT_FILES) {
+      try {
+        out.push(await describeFile(await root.getFileHandle(name), name));
+      } catch (error) {
+        // Only a missing file may be left out: one that is there but unlisted would be written over.
+        if (!(error instanceof DOMException && error.name === 'NotFoundError')) throw this.#mapError(error);
+      }
+    }
     return out.filter((file) => file.path.startsWith(prefix));
   }
 
@@ -150,8 +159,12 @@ async function walk(dir: FileSystemDirectoryHandle, base: string, out: RemoteFil
     } else {
       // Sync tools leave their own temporary files next to ours.
       if (name.startsWith('.') || name.endsWith('.tmp') || name.endsWith('.crswap')) continue;
-      const file = await (handle as FileSystemFileHandle).getFile();
-      out.push({ path, revision: `${file.lastModified}:${file.size}`, size: file.size });
+      out.push(await describeFile(handle as FileSystemFileHandle, path));
     }
   }
+}
+
+async function describeFile(handle: FileSystemFileHandle, path: string): Promise<RemoteFile> {
+  const file = await handle.getFile();
+  return { path, revision: `${file.lastModified}:${file.size}`, size: file.size };
 }

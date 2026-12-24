@@ -12,7 +12,7 @@ import { getFont } from '../core/fonts';
 import { bookCss, layoutKey, rendererAttributes } from '../core/settings';
 import type { ReaderSettings, ReadingPosition } from '../core/types';
 import { formatTime, t as messages, splitAt, useI18n } from '../i18n';
-import { fetchRemotePosition, pushRemotePosition } from '../sync/manager';
+import { fetchRemotePosition, pushRemotePosition, syncChange } from '../sync/manager';
 import { ReadAloud, type ReadAloudProblem, type ReadAloudState } from '../speech/readAloud';
 import {
   applyBrightness,
@@ -28,7 +28,7 @@ import { Icon } from './icons';
 import { SettingsPanel } from './SettingsPanel';
 
 const SAVE_DELAY = 800;
-/** Sending the position to sync waits for the reader to settle on a page. */
+/** Sending the position to sync waits for the reader to settle on a page, so a page turned by accident is not sent. */
 const PUSH_DELAY = 5000;
 /** How long a short message (such as "this link leads nowhere") stays. */
 const NOTICE_TIME = 4000;
@@ -189,10 +189,11 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
     let sizes: number[] = [];
     let counts: PageCounts | null = null;
 
-    const flush = () => {
+    const flush = async () => {
       clearTimeout(timer);
-      if (pending) void savePosition(bookId, pending);
+      const position = pending;
       pending = null;
+      if (position) await savePosition(bookId, position);
     };
     const flushPush = () => {
       clearTimeout(pushTimer);
@@ -205,7 +206,7 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
     };
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') {
-        flush();
+        void flush();
         flushPush();
       } else if (ready) {
         stillReading();
@@ -213,7 +214,7 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
       }
     };
     const onPageHide = () => {
-      flush();
+      void flush();
       flushPush();
     };
 
@@ -475,8 +476,9 @@ export function Reader({ bookId, settings, onSettingsChange, onClose }: Props) {
       cancelled = true;
       readAloudRef.current?.stop();
       readAloudRef.current = null;
-      flush();
-      flushPush();
+      clearTimeout(pushTimer);
+      // Back to the library: a full sync sends the position, takes in what other devices read and renews the shown time.
+      void flush().finally(syncChange);
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pagehide', onPageHide);

@@ -27,14 +27,16 @@
   </head>
   <body>
     <h1>Chytalka (Reader): privacy</h1>
-    <p>Chytalka is a free e-book reader. It has no server of its own, no ads and no analytics, and its developer receives none of your data.</p>
+    <p>Chytalka is a free e-book reader. It has no ads and no analytics, and its developer receives none of your books or reading data.</p>
 
     <h2>On your device</h2>
     <p>The books you add and your reading positions are stored only in the browser or app storage on your device.</p>
 
     <h2>Google Drive sync</h2>
     <p>If you turn on Google Drive sync, Chytalka asks for access only to its own hidden folder in your Drive (the <code>drive.appdata</code> scope). It stores copies of your books and reading positions there so you can continue on your other devices. It cannot see any other files in your Drive.</p>
-    <p>This data travels only between your device and Google. Chytalka’s use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+    <p>Your books and reading positions travel only between your device and Google.</p>
+    <p>On the website, a small server run by Chytalka’s developer on Cloudflare may help you stay signed in: it passes your sign-in to Google and fetches new access keys for your browser. It never receives your books or reading positions and stores nothing; the key that renews access is kept in your browser, encrypted. The Android app does not use this server.</p>
+    <p>Chytalka’s use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
 
     <h2>Reading aloud</h2>
     <p>Text is read by your device’s own voices: Android’s speech engine or the browser’s voices. Chytalka itself sends the text nowhere. Some voices work over the internet: on Android they are marked ☁, in browsers their names usually contain “Online” or “Natural”. Such voices send the sentence being read to their provider’s servers (Google, Microsoft, Apple) under that provider’s privacy policy. Voices that work offline send nothing.</p>
@@ -49,14 +51,16 @@
 
     <div lang="uk">
       <h1>Читалка: конфіденційність</h1>
-      <p>Читалка — безкоштовний застосунок для читання електронних книжок. У неї немає власного сервера, реклами чи аналітики, і розробник не отримує жодних ваших даних.</p>
+      <p>Читалка — безкоштовний застосунок для читання електронних книжок. У ній немає реклами чи аналітики, і розробник не отримує ні ваших книжок, ні даних про читання.</p>
 
       <h2>Що зберігається на пристрої</h2>
       <p>Книжки, які ви додаєте, і місце, де ви зупинилися, зберігаються лише в пам’яті браузера чи застосунку на вашому пристрої.</p>
 
       <h2>Синхронізація через Google Диск</h2>
       <p>Якщо ви самі ввімкнете синхронізацію через Google Диск, Читалка попросить доступ лише до своєї прихованої папки на вашому Диску (дозвіл <code>drive.appdata</code>). Туди записуються копії ваших книжок і місце читання, щоб відкрити їх на інших ваших пристроях. Решту файлів на Диску Читалка не бачить.</p>
-      <p>Ці дані передаються лише між вашим пристроєм і Google і не потрапляють більше нікуди. Використання даних, отриманих через API Google, відповідає <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, зокрема вимогам Limited Use.</p>
+      <p>Книжки й місце читання передаються лише між вашим пристроєм і Google.</p>
+      <p>На сайті залишатися в обліковому записі може допомагати невеликий сервер, який розробник Читалки тримає на Cloudflare: він передає ваш вхід до Google і отримує для браузера нові ключі доступу. Книжок і місця читання він не отримує й нічого не зберігає; ключ, що поновлює доступ, лежить у вашому браузері зашифрованим. Застосунок для Android цим сервером не користується.</p>
+      <p>Використання даних, отриманих через API Google, відповідає <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, зокрема вимогам Limited Use.</p>
 
       <h2>Читання вголос</h2>
       <p>Текст читають голоси вашого пристрою: синтезатор мовлення Android або голоси браузера. Читалка сама нікуди текст не надсилає. Деякі голоси працюють через інтернет: на Android вони позначені ☁, у браузерах їхні назви зазвичай містять «Online» чи «Natural». Такі голоси передають речення, яке читають, на сервери свого постачальника (Google, Microsoft, Apple) за його правилами конфіденційності. Голоси, що працюють без інтернету, нічого не передають.</p>
